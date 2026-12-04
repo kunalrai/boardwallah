@@ -158,8 +158,62 @@
       standBase.position.y = -1.33;
       standBase.name = "optic";
 
-      const opticDisc = new THREE.Mesh(new THREE.SphereGeometry(1.92, 32, 24), mirrorMat);
-      opticDisc.scale.set(0.14, 1, 1);
+      function makeOpticGeometry(mode: string) {
+        const pts: THREE.Vector2[] = [];
+        const R = 1.9;
+        const steps = 16;
+        if (mode === "convex-lens") {
+          for (let i = 0; i <= steps; i++) {
+            const r = (i / steps) * R;
+            const t = 0.05 + 0.34 * (1 - (r / R) ** 2);
+            pts.push(new THREE.Vector2(r, t));
+          }
+          for (let i = steps; i >= 0; i--) {
+            const r = (i / steps) * R;
+            const t = -(0.05 + 0.34 * (1 - (r / R) ** 2));
+            pts.push(new THREE.Vector2(r, t));
+          }
+        } else if (mode === "concave-lens") {
+          for (let i = 0; i <= steps; i++) {
+            const r = (i / steps) * R;
+            const t = 0.06 + 0.34 * ((r / R) ** 2);
+            pts.push(new THREE.Vector2(r, t));
+          }
+          for (let i = steps; i >= 0; i--) {
+            const r = (i / steps) * R;
+            const t = -(0.06 + 0.34 * ((r / R) ** 2));
+            pts.push(new THREE.Vector2(r, t));
+          }
+        } else if (mode === "concave-mirror") {
+          for (let i = 0; i <= steps; i++) {
+            const r = (i / steps) * R;
+            const x = -0.42 * ((r / R) ** 2);
+            pts.push(new THREE.Vector2(r, x));
+          }
+          for (let i = steps; i >= 0; i--) {
+            const r = (i / steps) * R;
+            const x = -0.42 * ((r / R) ** 2) + 0.14;
+            pts.push(new THREE.Vector2(r, x));
+          }
+        } else {
+          // convex-mirror
+          for (let i = 0; i <= steps; i++) {
+            const r = (i / steps) * R;
+            const x = -0.35 + 0.42 * ((r / R) ** 2);
+            pts.push(new THREE.Vector2(r, x));
+          }
+          for (let i = steps; i >= 0; i--) {
+            const r = (i / steps) * R;
+            const x = -0.35 + 0.42 * ((r / R) ** 2) + 0.14;
+            pts.push(new THREE.Vector2(r, x));
+          }
+        }
+        const geo = new THREE.LatheGeometry(pts, 36);
+        geo.rotateZ(-Math.PI / 2);
+        return geo;
+      }
+
+      const opticDisc = new THREE.Mesh(makeOpticGeometry("concave-mirror"), mirrorMat);
       opticDisc.name = "optic";
 
       opticGroup.add(ring, standPost, standBase, opticDisc);
@@ -235,6 +289,8 @@
         const f = mode === "concave-mirror" || mode === "concave-lens" ? -fMag : fMag;
 
         opticDisc.material = isMirror ? mirrorMat : glassMat;
+        opticDisc.geometry.dispose();
+        opticDisc.geometry = makeOpticGeometry(mode);
 
         const v = isMirror ? (f * u) / (u - f) : (f * u) / (u + f);
         const m = isMirror ? -v / u : v / u;
