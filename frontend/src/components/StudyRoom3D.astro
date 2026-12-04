@@ -6,6 +6,14 @@
 
   <div id="sr-3d-container" class="sr-canvas-wrap">
     <div id="sr-tooltip" class="sr-tooltip" style="display:none;"></div>
+
+    <div class="sr-hotbar" id="sr-hotbar">
+      <button class="sr-hop active" data-hop="overview">Overview</button>
+      <button class="sr-hop" data-hop="tutor">AI Tutor</button>
+      <button class="sr-hop" data-hop="books">Bookshelf</button>
+      <button class="sr-hop" data-hop="board">Whiteboard</button>
+      <button class="sr-hop" data-hop="cards">Flashcards</button>
+    </div>
   </div>
 
   <div id="sr-2d-container" class="sr-quick-grid" style="display:none;">
@@ -30,9 +38,22 @@
   .sr-canvas-wrap { position: relative; width: 100%; height: calc(100vh - 64px); overflow: hidden; }
   .sr-tooltip {
     position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8; border-radius: 12px;
+    background: rgba(15, 23, 42, 0.94); border: 1px solid #38bdf8; border-radius: 12px;
     padding: 10px 20px; pointer-events: none; text-align: center; z-index: 10; font-weight: 700; color: #38bdf8;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   }
+  .sr-hotbar {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    padding: 8px 12px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.88); border: 1px solid #334155;
+    backdrop-filter: blur(10px); z-index: 12; max-width: 94vw;
+  }
+  .sr-hop {
+    padding: 8px 14px; border-radius: 999px; border: none; background: transparent;
+    color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .sr-hop.active, .sr-hop:hover { background: #38bdf8; color: #0b0f19; }
   .sr-quick-grid {
     max-width: 960px; margin: 40px auto; padding: 0 20px;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;
@@ -50,17 +71,38 @@
   import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
   import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
   const ROUTES: Record<string, { label: string; href?: string }> = {
-    obj_doubt_tutor: { label: "AI Doubt Tutor", href: "/chat" },
-    obj_maths: { label: "Class 10 Maths", href: "/subjects" },
-    obj_science: { label: "Class 10 Science", href: "/subjects" },
-    obj_sst: { label: "Social Science", href: "/subjects" },
-    obj_english: { label: "Class 10 English", href: "/subjects" },
-    obj_mock_papers: { label: "Board Mock Papers", href: "/resources" },
-    obj_flashcards: { label: "Quick Flashcards", href: "/portal" },
+    obj_doubt_tutor: { label: "AI Doubt Tutor → Open Chat", href: "/chat" },
+    obj_doubt_tutor_screen: { label: "AI Doubt Tutor → Open Chat", href: "/chat" },
+    obj_maths: { label: "Class 10 Maths → Subjects", href: "/subjects" },
+    obj_science: { label: "Class 10 Science → Subjects", href: "/subjects" },
+    obj_sst: { label: "Social Science → Subjects", href: "/subjects" },
+    obj_english: { label: "Class 10 English → Subjects", href: "/subjects" },
+    obj_mock_papers: { label: "Board Mock Papers → Resources", href: "/resources" },
+    obj_flashcards: { label: "Quick Flashcards → Portal", href: "/portal" },
     obj_lamp: { label: "Toggle Desk Lamp" },
   };
+
+  const HOPS: Record<string, { pos: [number, number, number]; look: [number, number, number] }> = {
+    overview: { pos: [0, 2.2, 6.8], look: [0, 0.8, -0.4] },
+    tutor: { pos: [0, 1.3, 2.5], look: [0, 0.35, -0.1] },
+    books: { pos: [-1.55, 1.85, 1.2], look: [-1.55, 1.5, -1.8] },
+    board: { pos: [0.85, 1.75, 1.6], look: [0.85, 1.55, -2.0] },
+    cards: { pos: [-1.42, 1.15, 1.8], look: [-1.42, 0.25, 0.22] },
+  };
+
+  function makeCanvasTexture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 640;
+    const ctx = c.getContext("2d");
+    if (ctx) draw(ctx, c.width, c.height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
 
   const toggleBtn = document.getElementById("sr-toggle-btn");
   const c3d = document.getElementById("sr-3d-container");
@@ -81,42 +123,128 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#0b0f19");
 
-    const camera = new THREE.PerspectiveCamera(35, c3d.clientWidth / c3d.clientHeight, 0.1, 100);
-    camera.position.set(0, 2.1, 6.2);
+    const isMobile = c3d.clientWidth < 640;
+    const camera = new THREE.PerspectiveCamera(isMobile ? 46 : 35, c3d.clientWidth / c3d.clientHeight, 0.1, 100);
+    camera.position.set(0, 2.2, isMobile ? 7.6 : 6.6);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(c3d.clientWidth, c3d.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     c3d.appendChild(renderer.domElement);
+
+    // IBL Reflections
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 0.7, -0.4);
-    controls.minDistance = 2.6;
-    controls.maxDistance = 8.5;
-    controls.minAzimuthAngle = -0.65;
-    controls.maxAzimuthAngle = 0.65;
-    controls.minPolarAngle = 0.85;
+    controls.target.set(0, 0.8, -0.4);
+    controls.minDistance = 2.0;
+    controls.maxDistance = 9.0;
+    controls.minAzimuthAngle = -0.75;
+    controls.maxAzimuthAngle = 0.75;
+    controls.minPolarAngle = 0.8;
     controls.maxPolarAngle = 1.52;
 
-    scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
-    const warmKey = new THREE.DirectionalLight(0xffedd5, 1.8);
-    warmKey.position.set(3, 4, 3);
+    // Three-point lighting with soft shadows
+    const warmKey = new THREE.DirectionalLight(0xffedd5, 2.2);
+    warmKey.position.set(3.2, 4.8, 3.5);
+    warmKey.castShadow = true;
+    warmKey.shadow.mapSize.set(1024, 1024);
+    warmKey.shadow.bias = -0.0005;
     scene.add(warmKey);
-    const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.3);
-    coolRim.position.set(-4, 3, -3);
+
+    const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    coolRim.position.set(-4.0, 3.5, -2.5);
     scene.add(coolRim);
+
+    const lampPoint = new THREE.PointLight(0xffb347, 7.0, 8.0);
+    lampPoint.position.set(1.55, 0.8, 0.15);
+    lampPoint.castShadow = true;
+    scene.add(lampPoint);
+
+    const screenTex = makeCanvasTexture((ctx, w, h) => {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 46px Inter, sans-serif";
+      ctx.fillText("BoardWallah AI Doubt Tutor", 60, 110);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "30px Inter, sans-serif";
+      ctx.fillText("• Polynomials: Degree n -> At most n zeroes", 60, 210);
+      ctx.fillText("• Trigonometry: sin²θ + cos²θ = 1", 60, 275);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(60, 360, 320, 74);
+      ctx.fillStyle = "#0b0f19";
+      ctx.font = "bold 30px Inter, sans-serif";
+      ctx.fillText("Click to Open Chat ↗", 82, 408);
+    });
+
+    const boardTex = makeCanvasTexture((ctx, w, h) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 44px Inter, sans-serif";
+      ctx.fillText("CBSE CLASS 10 • BOARD MOCKS", 60, 100);
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "bold 34px Inter, sans-serif";
+      ctx.fillText("y = ax² + bx + c  |  b² - 4ac > 0", 60, 210);
+      ctx.fillStyle = "#334155";
+      ctx.font = "30px Inter, sans-serif";
+      ctx.fillText("• Maths Standard & Basic SQP 2026", 60, 320);
+      ctx.fillText("• Science & English PYQs", 60, 385);
+      ctx.fillText("Click Whiteboard to Open Resources ↗", 60, 500);
+    });
 
     const draco = new DRACOLoader();
     draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
     loader.load("/models/boardwallah-study-room.glb", (gltf) => {
+      gltf.scene.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const mesh = child as THREE.Mesh;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          if (mesh.name === "obj_doubt_tutor_screen") {
+            mesh.material = new THREE.MeshStandardMaterial({
+              map: screenTex,
+              emissiveMap: screenTex,
+              emissive: new THREE.Color(0xffffff),
+              emissiveIntensity: 0.75,
+              roughness: 0.15,
+            });
+          } else if (mesh.name === "obj_mock_papers") {
+            mesh.material = new THREE.MeshStandardMaterial({
+              map: boardTex,
+              roughness: 0.28,
+            });
+          }
+        }
+      });
       scene.add(gltf.scene);
+    });
+
+    let tweenPos: THREE.Vector3 | null = null;
+    let tweenLook: THREE.Vector3 | null = null;
+
+    document.querySelectorAll(".sr-hop").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".sr-hop").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = (btn as HTMLElement).dataset.hop || "overview";
+        const h = HOPS[key];
+        if (h) {
+          tweenPos = new THREE.Vector3(...h.pos);
+          tweenLook = new THREE.Vector3(...h.look);
+        }
+      });
     });
 
     const raycaster = new THREE.Raycaster();
@@ -144,15 +272,32 @@
       }
     });
 
+    let lampOn = true;
     renderer.domElement.addEventListener("click", (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(scene.children, true);
-      const id = hits.length ? findId(hits[0].object) : null;
-      if (id && ROUTES[id].href) {
-        window.location.href = ROUTES[id].href!;
+      if (!hits.length) return;
+      const id = findId(hits[0].object);
+      if (!id) return;
+
+      if (id === "obj_lamp") {
+        lampOn = !lampOn;
+        lampPoint.intensity = lampOn ? 7.0 : 0.4;
+        return;
+      }
+
+      const wp = new THREE.Vector3();
+      hits[0].object.getWorldPosition(wp);
+      tweenLook = wp.clone();
+      tweenPos = wp.clone().add(new THREE.Vector3(0, 0.55, 2.2));
+
+      if (ROUTES[id].href) {
+        setTimeout(() => {
+          window.location.href = ROUTES[id].href!;
+        }, 420);
       }
     });
 
@@ -164,6 +309,14 @@
 
     const animate = () => {
       requestAnimationFrame(animate);
+      if (tweenPos && tweenLook) {
+        camera.position.lerp(tweenPos, 0.08);
+        controls.target.lerp(tweenLook, 0.08);
+        if (camera.position.distanceTo(tweenPos) < 0.05) {
+          tweenPos = null;
+          tweenLook = null;
+        }
+      }
       controls.update();
       renderer.render(scene, camera);
     };
