@@ -1,0 +1,172 @@
+<div class="sr-wrapper">
+  <div class="sr-toolbar">
+    <span class="sr-title">CBSE Class 10 • 3D Study Room</span>
+    <button id="sr-toggle-btn" class="sr-toggle" type="button">Switch to 2D Quick View</button>
+  </div>
+
+  <div id="sr-3d-container" class="sr-canvas-wrap">
+    <div id="sr-tooltip" class="sr-tooltip" style="display:none;"></div>
+  </div>
+
+  <div id="sr-2d-container" class="sr-quick-grid" style="display:none;">
+    <a class="sr-card" href="/subjects"><strong>All Subjects</strong><span>Maths, Science, SST &amp; English</span></a>
+    <a class="sr-card" href="/portal"><strong>Student Portal</strong><span>Notes, Mock Papers &amp; Progress</span></a>
+    <a class="sr-card" href="/chat"><strong>AI Doubt Tutor</strong><span>Ask any NCERT Class 10 question</span></a>
+    <a class="sr-card" href="/resources"><strong>Board Resources</strong><span>Sample Papers &amp; Flashcards</span></a>
+  </div>
+</div>
+
+<style>
+  .sr-wrapper { width: 100%; background: #0b0f19; color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
+  .sr-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 24px; background: #0f172a; border-bottom: 1px solid #1e293b;
+  }
+  .sr-title { font-weight: 800; color: #38bdf8; font-size: 18px; }
+  .sr-toggle {
+    padding: 8px 18px; border-radius: 999px; border: 1.5px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.14); color: #e0f2fe; font-weight: 700; cursor: pointer;
+  }
+  .sr-canvas-wrap { position: relative; width: 100%; height: calc(100vh - 64px); overflow: hidden; }
+  .sr-tooltip {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.92); border: 1px solid #38bdf8; border-radius: 12px;
+    padding: 10px 20px; pointer-events: none; text-align: center; z-index: 10; font-weight: 700; color: #38bdf8;
+  }
+  .sr-quick-grid {
+    max-width: 960px; margin: 40px auto; padding: 0 20px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px;
+  }
+  .sr-card {
+    background: #0f172a; border: 1.5px solid #1e293b; border-radius: 14px; padding: 22px;
+    text-decoration: none; color: #f8fafc; display: flex; flex-direction: column; gap: 6px;
+  }
+  .sr-card:hover { border-color: #38bdf8; }
+  .sr-card span { color: #94a3b8; font-size: 14px; }
+</style>
+
+<script>
+  import * as THREE from "three";
+  import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+
+  const ROUTES: Record<string, { label: string; href?: string }> = {
+    obj_doubt_tutor: { label: "AI Doubt Tutor", href: "/chat" },
+    obj_maths: { label: "Class 10 Maths", href: "/subjects" },
+    obj_science: { label: "Class 10 Science", href: "/subjects" },
+    obj_sst: { label: "Social Science", href: "/subjects" },
+    obj_english: { label: "Class 10 English", href: "/subjects" },
+    obj_mock_papers: { label: "Board Mock Papers", href: "/resources" },
+    obj_flashcards: { label: "Quick Flashcards", href: "/portal" },
+    obj_lamp: { label: "Toggle Desk Lamp" },
+  };
+
+  const toggleBtn = document.getElementById("sr-toggle-btn");
+  const c3d = document.getElementById("sr-3d-container");
+  const c2d = document.getElementById("sr-2d-container");
+  const tooltip = document.getElementById("sr-tooltip");
+
+  let is3d = true;
+  toggleBtn?.addEventListener("click", () => {
+    is3d = !is3d;
+    if (c3d && c2d && toggleBtn) {
+      c3d.style.display = is3d ? "block" : "none";
+      c2d.style.display = is3d ? "none" : "grid";
+      toggleBtn.textContent = is3d ? "Switch to 2D Quick View" : "Switch to 3D Study Room";
+    }
+  });
+
+  if (c3d) {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#0b0f19");
+
+    const camera = new THREE.PerspectiveCamera(35, c3d.clientWidth / c3d.clientHeight, 0.1, 100);
+    camera.position.set(0, 2.1, 6.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(c3d.clientWidth, c3d.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    c3d.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.7, -0.4);
+    controls.minDistance = 2.6;
+    controls.maxDistance = 8.5;
+    controls.minAzimuthAngle = -0.65;
+    controls.maxAzimuthAngle = 0.65;
+    controls.minPolarAngle = 0.85;
+    controls.maxPolarAngle = 1.52;
+
+    scene.add(new THREE.AmbientLight(0x94a3b8, 0.7));
+    const warmKey = new THREE.DirectionalLight(0xffedd5, 1.8);
+    warmKey.position.set(3, 4, 3);
+    scene.add(warmKey);
+    const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.3);
+    coolRim.position.set(-4, 3, -3);
+    scene.add(coolRim);
+
+    const draco = new DRACOLoader();
+    draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+    loader.load("/models/boardwallah-study-room.glb", (gltf) => {
+      scene.add(gltf.scene);
+    });
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const findId = (obj: THREE.Object3D | null): string | null => {
+      let cur = obj;
+      while (cur) {
+        if (cur.name && cur.name in ROUTES) return cur.name;
+        cur = cur.parent;
+      }
+      return null;
+    };
+
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      const id = hits.length ? findId(hits[0].object) : null;
+      renderer.domElement.style.cursor = id ? "pointer" : "grab";
+      if (tooltip) {
+        tooltip.style.display = id ? "block" : "none";
+        if (id) tooltip.textContent = ROUTES[id].label;
+      }
+    });
+
+    renderer.domElement.addEventListener("click", (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+      const id = hits.length ? findId(hits[0].object) : null;
+      if (id && ROUTES[id].href) {
+        window.location.href = ROUTES[id].href!;
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = c3d.clientWidth / c3d.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(c3d.clientWidth, c3d.clientHeight);
+    });
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    };
+    animate();
+  }
+</script>
