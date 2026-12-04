@@ -69,40 +69,29 @@
 <script>
   import * as THREE from "three";
   import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-  import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
-  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-  const ROUTES: Record<string, { label: string; href?: string }> = {
-    obj_doubt_tutor: { label: "AI Doubt Tutor → Open Chat", href: "/chat" },
-    obj_doubt_tutor_screen: { label: "AI Doubt Tutor → Open Chat", href: "/chat" },
-    obj_maths: { label: "Class 10 Maths → Subjects", href: "/subjects" },
-    obj_science: { label: "Class 10 Science → Subjects", href: "/subjects" },
-    obj_sst: { label: "Social Science → Subjects", href: "/subjects" },
-    obj_english: { label: "Class 10 English → Subjects", href: "/subjects" },
-    obj_mock_papers: { label: "Board Mock Papers → Resources", href: "/resources" },
-    obj_flashcards: { label: "Quick Flashcards → Portal", href: "/portal" },
-    obj_lamp: { label: "Toggle Desk Lamp" },
-  };
-
-  const HOPS: Record<string, { pos: [number, number, number]; look: [number, number, number] }> = {
-    overview: { pos: [0, 2.2, 6.8], look: [0, 0.8, -0.4] },
-    tutor: { pos: [0, 1.3, 2.5], look: [0, 0.35, -0.1] },
-    books: { pos: [-1.55, 1.85, 1.2], look: [-1.55, 1.5, -1.8] },
-    board: { pos: [0.85, 1.75, 1.6], look: [0.85, 1.55, -2.0] },
-    cards: { pos: [-1.42, 1.15, 1.8], look: [-1.42, 0.25, 0.22] },
-  };
-
-  function makeCanvasTexture(draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 640;
-    const ctx = c.getContext("2d");
-    if (ctx) draw(ctx, c.width, c.height);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+  interface HotspotDef {
+    id: string;
+    label: string;
+    href: string;
+    pos: [number, number, number];
+    color: number;
   }
+
+  const HOTSPOTS: HotspotDef[] = [
+    { id: "tutor", label: "AI Doubt Tutor → Open Chat", href: "/chat", pos: [-0.2, -0.8, -11.5], color: 0x38bdf8 },
+    { id: "books", label: "Class 10 Subjects → Bookshelf", href: "/subjects", pos: [-8.4, 0.2, -8.2], color: 0x34d399 },
+    { id: "board", label: "Board Mock Papers → Resources", href: "/resources", pos: [3.2, 1.3, -11.2], color: 0xfbbf24 },
+    { id: "cards", label: "Quick Flashcards → Portal", href: "/portal", pos: [3.0, -2.0, -11.0], color: 0xf87171 },
+  ];
+
+  const HOPS: Record<string, { target: [number, number, number] }> = {
+    overview: { target: [0, 0, -1] },
+    tutor: { target: [-0.2, -0.4, -5] },
+    books: { target: [-3.8, 0.1, -3.5] },
+    board: { target: [1.5, 0.6, -5] },
+    cards: { target: [1.5, -0.9, -5] },
+  };
 
   const toggleBtn = document.getElementById("sr-toggle-btn");
   const c3d = document.getElementById("sr-3d-container");
@@ -124,180 +113,99 @@
     scene.background = new THREE.Color("#0b0f19");
 
     const isMobile = c3d.clientWidth < 640;
-    const camera = new THREE.PerspectiveCamera(isMobile ? 46 : 35, c3d.clientWidth / c3d.clientHeight, 0.1, 100);
-    camera.position.set(0, 2.2, isMobile ? 7.6 : 6.6);
+    const camera = new THREE.PerspectiveCamera(isMobile ? 68 : 52, c3d.clientWidth / c3d.clientHeight, 0.1, 100);
+    camera.position.set(0, 0, 0.1);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(c3d.clientWidth, c3d.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     c3d.appendChild(renderer.domElement);
 
-    // IBL Reflections
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableZoom = false;
+    controls.enablePan = false;
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 0.8, -0.4);
-    controls.minDistance = 2.0;
-    controls.maxDistance = 9.0;
-    controls.minAzimuthAngle = -0.75;
-    controls.maxAzimuthAngle = 0.75;
-    controls.minPolarAngle = 0.8;
-    controls.maxPolarAngle = 1.52;
+    controls.rotateSpeed = -0.45;
+    controls.target.set(0, 0, -1);
+    controls.minAzimuthAngle = -0.85;
+    controls.maxAzimuthAngle = 0.85;
+    controls.minPolarAngle = 1.15;
+    controls.maxPolarAngle = 1.95;
 
-    // Three-point lighting with soft shadows
-    const warmKey = new THREE.DirectionalLight(0xffedd5, 2.2);
-    warmKey.position.set(3.2, 4.8, 3.5);
-    warmKey.castShadow = true;
-    warmKey.shadow.mapSize.set(1024, 1024);
-    warmKey.shadow.bias = -0.0005;
-    scene.add(warmKey);
+    // Curved 180-degree photorealistic panorama cylinder
+    const texLoader = new THREE.TextureLoader();
+    const panoTex = texLoader.load("/models/study-room-360.jpg");
+    panoTex.colorSpace = THREE.SRGBColorSpace;
 
-    const coolRim = new THREE.DirectionalLight(0x38bdf8, 1.4);
-    coolRim.position.set(-4.0, 3.5, -2.5);
-    scene.add(coolRim);
+    const cylGeo = new THREE.CylinderGeometry(14, 14, 15.5, 64, 1, true, Math.PI * 0.5, Math.PI);
+    cylGeo.scale(-1, 1, 1);
+    const cylMat = new THREE.MeshBasicMaterial({ map: panoTex });
+    const panoMesh = new THREE.Mesh(cylGeo, cylMat);
+    scene.add(panoMesh);
 
-    const lampPoint = new THREE.PointLight(0xffb347, 7.0, 8.0);
-    lampPoint.position.set(1.55, 0.8, 0.15);
-    lampPoint.castShadow = true;
-    scene.add(lampPoint);
+    // Pulsing 3D Hotspot Markers
+    const hotspotMeshes: THREE.Mesh[] = [];
+    const ringMeshes: THREE.Mesh[] = [];
+    HOTSPOTS.forEach((h) => {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 20, 20),
+        new THREE.MeshBasicMaterial({ color: h.color })
+      );
+      dot.position.set(...h.pos);
+      dot.userData = h;
+      scene.add(dot);
+      hotspotMeshes.push(dot);
 
-    const screenTex = makeCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 46px Inter, sans-serif";
-      ctx.fillText("BoardWallah AI Doubt Tutor", 60, 110);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "30px Inter, sans-serif";
-      ctx.fillText("• Polynomials: Degree n -> At most n zeroes", 60, 210);
-      ctx.fillText("• Trigonometry: sin²θ + cos²θ = 1", 60, 275);
-      ctx.fillStyle = "#22c55e";
-      ctx.fillRect(60, 360, 320, 74);
-      ctx.fillStyle = "#0b0f19";
-      ctx.font = "bold 30px Inter, sans-serif";
-      ctx.fillText("Click to Open Chat ↗", 82, 408);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.36, 0.5, 32),
+        new THREE.MeshBasicMaterial({ color: h.color, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+      );
+      ring.position.set(...h.pos);
+      ring.lookAt(0, 0, 0);
+      scene.add(ring);
+      ringMeshes.push(ring);
     });
 
-    const boardTex = makeCanvasTexture((ctx, w, h) => {
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 44px Inter, sans-serif";
-      ctx.fillText("CBSE CLASS 10 • BOARD MOCKS", 60, 100);
-      ctx.fillStyle = "#0284c7";
-      ctx.font = "bold 34px Inter, sans-serif";
-      ctx.fillText("y = ax² + bx + c  |  b² - 4ac > 0", 60, 210);
-      ctx.fillStyle = "#334155";
-      ctx.font = "30px Inter, sans-serif";
-      ctx.fillText("• Maths Standard & Basic SQP 2026", 60, 320);
-      ctx.fillText("• Science & English PYQs", 60, 385);
-      ctx.fillText("Click Whiteboard to Open Resources ↗", 60, 500);
-    });
-
-    const draco = new DRACOLoader();
-    draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
-    const loader = new GLTFLoader();
-    loader.setDRACOLoader(draco);
-    loader.load("/models/boardwallah-study-room.glb", (gltf) => {
-      gltf.scene.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-          if (mesh.name === "obj_doubt_tutor_screen") {
-            mesh.material = new THREE.MeshStandardMaterial({
-              map: screenTex,
-              emissiveMap: screenTex,
-              emissive: new THREE.Color(0xffffff),
-              emissiveIntensity: 0.75,
-              roughness: 0.15,
-            });
-          } else if (mesh.name === "obj_mock_papers") {
-            mesh.material = new THREE.MeshStandardMaterial({
-              map: boardTex,
-              roughness: 0.28,
-            });
-          }
-        }
-      });
-      scene.add(gltf.scene);
-    });
-
-    let tweenPos: THREE.Vector3 | null = null;
-    let tweenLook: THREE.Vector3 | null = null;
-
+    let tweenTarget: THREE.Vector3 | null = null;
     document.querySelectorAll(".sr-hop").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".sr-hop").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const key = (btn as HTMLElement).dataset.hop || "overview";
-        const h = HOPS[key];
-        if (h) {
-          tweenPos = new THREE.Vector3(...h.pos);
-          tweenLook = new THREE.Vector3(...h.look);
-        }
+        if (HOPS[key]) tweenTarget = new THREE.Vector3(...HOPS[key].target);
       });
     });
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    const findId = (obj: THREE.Object3D | null): string | null => {
-      let cur = obj;
-      while (cur) {
-        if (cur.name && cur.name in ROUTES) return cur.name;
-        cur = cur.parent;
-      }
-      return null;
-    };
 
     renderer.domElement.addEventListener("pointermove", (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
-      const id = hits.length ? findId(hits[0].object) : null;
-      renderer.domElement.style.cursor = id ? "pointer" : "grab";
+      const hits = raycaster.intersectObjects(hotspotMeshes, false);
+      const hit = hits.length ? (hits[0].object.userData as HotspotDef) : null;
+      renderer.domElement.style.cursor = hit ? "pointer" : "grab";
       if (tooltip) {
-        tooltip.style.display = id ? "block" : "none";
-        if (id) tooltip.textContent = ROUTES[id].label;
+        tooltip.style.display = hit ? "block" : "none";
+        if (hit) tooltip.textContent = hit.label;
       }
     });
 
-    let lampOn = true;
     renderer.domElement.addEventListener("click", (e) => {
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(scene.children, true);
-      if (!hits.length) return;
-      const id = findId(hits[0].object);
-      if (!id) return;
-
-      if (id === "obj_lamp") {
-        lampOn = !lampOn;
-        lampPoint.intensity = lampOn ? 7.0 : 0.4;
-        return;
-      }
-
-      const wp = new THREE.Vector3();
-      hits[0].object.getWorldPosition(wp);
-      tweenLook = wp.clone();
-      tweenPos = wp.clone().add(new THREE.Vector3(0, 0.55, 2.2));
-
-      if (ROUTES[id].href) {
-        setTimeout(() => {
-          window.location.href = ROUTES[id].href!;
-        }, 420);
+      const hits = raycaster.intersectObjects(hotspotMeshes, false);
+      if (hits.length) {
+        const hit = hits[0].object.userData as HotspotDef;
+        window.location.href = hit.href;
       }
     });
 
@@ -307,15 +215,17 @@
       renderer.setSize(c3d.clientWidth, c3d.clientHeight);
     });
 
+    let t = 0;
     const animate = () => {
       requestAnimationFrame(animate);
-      if (tweenPos && tweenLook) {
-        camera.position.lerp(tweenPos, 0.08);
-        controls.target.lerp(tweenLook, 0.08);
-        if (camera.position.distanceTo(tweenPos) < 0.05) {
-          tweenPos = null;
-          tweenLook = null;
-        }
+      t += 0.05;
+      ringMeshes.forEach((r, idx) => {
+        const s = 1 + 0.22 * Math.sin(t + idx);
+        r.scale.set(s, s, 1);
+      });
+      if (tweenTarget) {
+        controls.target.lerp(tweenTarget, 0.08);
+        if (controls.target.distanceTo(tweenTarget) < 0.03) tweenTarget = null;
       }
       controls.update();
       renderer.render(scene, camera);
