@@ -117,7 +117,19 @@
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.05;
       container.appendChild(renderer.domElement);
+
+      // Photorealistic Optics Lab 3D Backdrop
+      const labTex = new THREE.TextureLoader().load("/models/optics-lab-360.jpg");
+      labTex.colorSpace = THREE.SRGBColorSpace;
+      const labGeo = new THREE.CylinderGeometry(22, 22, 18, 48, 1, true, Math.PI * 0.55, Math.PI * 0.9);
+      labGeo.scale(-1, 1, 1);
+      const labMesh = new THREE.Mesh(labGeo, new THREE.MeshBasicMaterial({ map: labTex }));
+      labMesh.position.set(0, 2.2, 0);
+      scene.add(labMesh);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
