@@ -1,0 +1,264 @@
+---
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Mirrors &amp; Lenses Lab • BoardWallah</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background: #0b0f19;
+        color: #f8fafc;
+        font-family: Inter, system-ui, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px 20px; background: #0f172a; border-bottom: 1px solid #1e293b;
+        flex-wrap: wrap; gap: 10px;
+      }
+      .brand { font-weight: 800; color: #38bdf8; font-size: 17px; }
+      .nav-links { display: flex; gap: 12px; align-items: center; }
+      .nav-link {
+        color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 700;
+        padding: 6px 12px; border-radius: 999px; border: 1px solid #334155;
+      }
+      .nav-link:hover { border-color: #38bdf8; color: #38bdf8; }
+      .main-layout {
+        flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: calc(100vh - 56px);
+      }
+      @media (max-width: 900px) {
+        .main-layout { grid-template-columns: 1fr; grid-template-rows: 54vh auto; }
+      }
+      #optics-canvas { width: 100%; height: 100%; min-height: 360px; position: relative; overflow: hidden; }
+      .panel {
+        background: #0f172a; border-left: 1px solid #1e293b; padding: 20px;
+        display: flex; flex-direction: column; gap: 18px;
+      }
+      .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .mode-btn {
+        padding: 10px 8px; border-radius: 10px; border: 1.5px solid #334155;
+        background: #1e293b; color: #cbd5e1; font-size: 13px; font-weight: 700; cursor: pointer;
+      }
+      .mode-btn.active { border-color: #38bdf8; background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+      .slider-box { display: flex; flex-direction: column; gap: 6px; }
+      .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #e2e8f0; }
+      input[type="range"] { width: 100%; accent-color: #38bdf8; }
+      .readout {
+        background: #0b0f19; border: 1.5px solid #1e293b; border-radius: 14px; padding: 14px;
+        display: flex; flex-direction: column; gap: 8px; font-size: 13px;
+      }
+      .r-row { display: flex; justify-content: space-between; }
+      .r-val { font-weight: 800; color: #fbbf24; }
+      .nature-badge {
+        margin-top: 4px; padding: 10px; border-radius: 10px; text-align: center;
+        background: rgba(52, 211, 153, 0.14); border: 1px solid #34d399; color: #6ee7b7;
+        font-weight: 800; font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">3D Optics Lab • Mirrors &amp; Lenses</div>
+      <div class="nav-links">
+        <a class="nav-link" href="/study-room">3D Study Room</a>
+        <a class="nav-link" href="/subjects">Subjects</a>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <div id="optics-canvas"></div>
+
+      <aside class="panel">
+        <div>
+          <div style="font-size:12px; color:#94a3b8; font-weight:800; letter-spacing:1.5px; margin-bottom:8px;">OPTICAL ELEMENT</div>
+          <div class="mode-grid">
+            <button class="mode-btn active" data-mode="concave-mirror">Concave Mirror</button>
+            <button class="mode-btn" data-mode="convex-mirror">Convex Mirror</button>
+            <button class="mode-btn" data-mode="convex-lens">Convex Lens</button>
+            <button class="mode-btn" data-mode="concave-lens">Concave Lens</button>
+          </div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-head"><span>Object Distance (u)</span><span id="u-val">-6.0 m</span></div>
+          <input id="u-slider" type="range" min="-10" max="-1.5" step="0.1" value="-6.0" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-head"><span>Focal Length (|f|)</span><span id="f-val">2.5 m</span></div>
+          <input id="f-slider" type="range" min="1.2" max="4.0" step="0.1" value="2.5" />
+        </div>
+
+        <div class="readout">
+          <div class="r-row"><span>Formula</span><span id="formula-txt" class="r-val">1/v + 1/u = 1/f</span></div>
+          <div class="r-row"><span>Image Distance (v)</span><span id="v-val" class="r-val">-4.29 m</span></div>
+          <div class="r-row"><span>Magnification (m)</span><span id="m-val" class="r-val">-0.71x</span></div>
+          <div id="nature-txt" class="nature-badge">Real, Inverted &amp; Diminished</div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      import * as THREE from "three";
+      import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+      const container = document.getElementById("optics-canvas")!;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#0b0f19");
+
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(0, 4.2, 13.5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.target.set(0, 0.8, 0);
+
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.9));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      dirLight.position.set(5, 10, 7);
+      scene.add(dirLight);
+
+      // Grid & Principal Axis
+      const grid = new THREE.GridHelper(24, 24, 0x1e293b, 0x1e293b);
+      grid.position.y = -0.01;
+      scene.add(grid);
+
+      const axisGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-12, 1.2, 0),
+        new THREE.Vector3(12, 1.2, 0),
+      ]);
+      scene.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x64748b })));
+
+      // Optical Element (at x = 0, y = 1.2)
+      const opticMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.2, 0.16, 32),
+        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, metalness: 0.4, roughness: 0.15 })
+      );
+      opticMesh.rotation.z = Math.PI / 2;
+      opticMesh.position.set(0, 1.2, 0);
+      scene.add(opticMesh);
+
+      function makeArrow(color: number) {
+        const g = new THREE.Group();
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.07, 0.07, 1, 12),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35 })
+        );
+        shaft.position.y = 0.5;
+        const head = new THREE.Mesh(
+          new THREE.ConeGeometry(0.18, 0.32, 14),
+          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.45 })
+        );
+        head.position.y = 1.08;
+        g.add(shaft, head);
+        return g;
+      }
+
+      const objArrow = makeArrow(0xfbbf24);
+      objArrow.position.y = 1.2;
+      scene.add(objArrow);
+
+      const imgArrow = makeArrow(0x34d399);
+      imgArrow.position.y = 1.2;
+      scene.add(imgArrow);
+
+      const fMarker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf87171 }));
+      fMarker.position.y = 1.2;
+      scene.add(fMarker);
+
+      const rayMat1 = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+      const rayMat2 = new THREE.LineBasicMaterial({ color: 0xfbbf24 });
+      const rayLine1 = new THREE.Line(new THREE.BufferGeometry(), rayMat1);
+      const rayLine2 = new THREE.Line(new THREE.BufferGeometry(), rayMat2);
+      scene.add(rayLine1, rayLine2);
+
+      let mode = "concave-mirror";
+      let u = -6.0;
+      let fMag = 2.5;
+
+      function updateOptics() {
+        const isMirror = mode.includes("mirror");
+        const f = mode === "concave-mirror" || mode === "concave-lens" ? -fMag : fMag;
+
+        let v: number;
+        if (isMirror) {
+          v = (f * u) / (u - f);
+        } else {
+          v = (f * u) / (u + f);
+        }
+        const m = isMirror ? -v / u : v / u;
+        const clampedV = Math.max(-11, Math.min(11, v));
+        const clampedM = Math.max(-3.5, Math.min(3.5, m));
+
+        objArrow.position.x = u;
+        objArrow.scale.set(1, 1.8, 1);
+
+        imgArrow.position.x = clampedV;
+        imgArrow.scale.set(1, Math.abs(1.8 * clampedM), 1);
+        imgArrow.rotation.z = clampedM < 0 ? Math.PI : 0;
+
+        fMarker.position.x = f;
+
+        const objTop = new THREE.Vector3(u, 1.2 + 1.8, 0);
+        const hitAxis = new THREE.Vector3(0, 1.2 + 1.8, 0);
+        const imgTop = new THREE.Vector3(clampedV, 1.2 + 1.8 * clampedM, 0);
+        const centerHit = new THREE.Vector3(0, 1.2, 0);
+
+        rayLine1.geometry.setFromPoints([objTop, hitAxis, imgTop]);
+        rayLine2.geometry.setFromPoints([objTop, centerHit, imgTop]);
+
+        document.getElementById("u-val")!.textContent = `${u.toFixed(1)} m`;
+        document.getElementById("f-val")!.textContent = `${fMag.toFixed(1)} m`;
+        document.getElementById("formula-txt")!.textContent = isMirror ? "1/v + 1/u = 1/f" : "1/v - 1/u = 1/f";
+        document.getElementById("v-val")!.textContent = Number.isFinite(v) ? `${v.toFixed(2)} m` : "∞";
+        document.getElementById("m-val")!.textContent = Number.isFinite(m) ? `${m.toFixed(2)}x` : "∞";
+
+        const isReal = isMirror ? v < 0 : v > 0;
+        const sizeWord = Math.abs(m) > 1.05 ? "Magnified" : Math.abs(m) < 0.95 ? "Diminished" : "Same Size";
+        document.getElementById("nature-txt")!.textContent = `${isReal ? "Real & Inverted" : "Virtual & Erect"} • ${sizeWord}`;
+      }
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = (btn as HTMLElement).dataset.mode || "concave-mirror";
+          updateOptics();
+        });
+      });
+
+      document.getElementById("u-slider")?.addEventListener("input", (e) => {
+        u = parseFloat((e.target as HTMLInputElement).value);
+        updateOptics();
+      });
+      document.getElementById("f-slider")?.addEventListener("input", (e) => {
+        fMag = parseFloat((e.target as HTMLInputElement).value);
+        updateOptics();
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      updateOptics();
+      const animate = () => {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      };
+      animate();
+    </script>
+  </body>
+</html>
