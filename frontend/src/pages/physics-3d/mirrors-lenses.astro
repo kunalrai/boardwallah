@@ -63,34 +63,38 @@
     </header>
 
     <div id="optics-canvas">
-      <div class="hint-pill">Drag Yellow Arrow (u) • Drag Red Focus (f) • Click Mirror/Lens</div>
+      <div class="hint-pill">Drag Candle (u) • Drag Red Focus (f) • Click Brass Mirror/Lens</div>
       <div class="hud-card">
         <div id="hud-mode" class="hud-mode">Concave Mirror</div>
         <div class="hud-row"><span>Formula</span><span id="formula-txt" class="hud-val">1/v + 1/u = 1/f</span></div>
         <div class="hud-row"><span>u / |f|</span><span id="uf-val" class="hud-val">-6.0 m / 2.5 m</span></div>
         <div class="hud-row"><span>Image (v) / Mag (m)</span><span id="vm-val" class="hud-val">-4.29 m / -0.71x</span></div>
-        <div id="nature-txt" class="hud-nature">Real &amp; Inverted • Diminished</div>
+        <div id="nature-txt" class="nature-badge">Real &amp; Inverted • Diminished</div>
       </div>
     </div>
 
     <script>
       import * as THREE from "three";
       import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+      import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
       const container = document.getElementById("optics-canvas")!;
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#0b0f19");
 
       const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 100);
-      camera.position.set(0, 4.2, 13.5);
+      camera.position.set(0, 4.0, 13.0);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(container.clientWidth, container.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.08;
       container.appendChild(renderer.domElement);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
       // Photorealistic Optics Lab 3D Backdrop
       const labTex = new THREE.TextureLoader().load("/models/optics-lab-360.jpg");
@@ -103,64 +107,111 @@
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
-      controls.target.set(0, 1.0, 0);
+      controls.target.set(0, 1.1, 0);
 
-      scene.add(new THREE.AmbientLight(0x94a3b8, 0.9));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      scene.add(new THREE.AmbientLight(0x94a3b8, 0.65));
+      const dirLight = new THREE.DirectionalLight(0xffedd5, 1.8);
       dirLight.position.set(5, 10, 7);
       scene.add(dirLight);
 
-      const grid = new THREE.GridHelper(24, 24, 0x1e293b, 0x1e293b);
-      grid.position.y = -0.01;
-      scene.add(grid);
+      // Brushed Aluminum Optical Bench Rail
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.25 });
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(22, 0.18, 0.7), railMat);
+      rail.position.set(0, -0.09, 0);
+      scene.add(rail);
 
       const axisGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-12, 1.2, 0),
-        new THREE.Vector3(12, 1.2, 0),
+        new THREE.Vector3(-12, 1.4, 0),
+        new THREE.Vector3(12, 1.4, 0),
       ]);
-      scene.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x64748b })));
+      scene.add(new THREE.Line(axisGeo, new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })));
 
-      const opticMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(2.2, 2.2, 0.22, 32),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58, metalness: 0.4, roughness: 0.15 })
+      // Brass Stand + Physical Glass/Mirror Element
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.88, roughness: 0.22 });
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transmission: 0.92,
+        opacity: 1,
+        transparent: true,
+        roughness: 0.04,
+        ior: 1.52,
+        thickness: 0.65,
+      });
+      const mirrorMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf8fafc,
+        metalness: 1.0,
+        roughness: 0.04,
+        clearcoat: 1.0,
+      });
+
+      const opticGroup = new THREE.Group();
+      opticGroup.position.set(0, 1.4, 0);
+      opticGroup.name = "optic";
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.09, 16, 48), brassMat);
+      ring.rotation.y = Math.PI / 2;
+      ring.name = "optic";
+      const standPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.4, 16), brassMat);
+      standPost.position.y = -0.7;
+      standPost.name = "optic";
+      const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.14, 24), brassMat);
+      standBase.position.y = -1.33;
+      standBase.name = "optic";
+
+      const opticDisc = new THREE.Mesh(new THREE.SphereGeometry(1.92, 32, 24), mirrorMat);
+      opticDisc.scale.set(0.14, 1, 1);
+      opticDisc.name = "optic";
+
+      opticGroup.add(ring, standPost, standBase, opticDisc);
+      scene.add(opticGroup);
+
+      // Glowing 3D Candle Object
+      const candleGroup = new THREE.Group();
+      candleGroup.position.set(-6.0, 0, 0);
+      candleGroup.name = "objArrow";
+
+      const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.12, 20), brassMat);
+      holder.position.y = 0.06;
+      holder.name = "objArrow";
+      const wax = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.19, 1.35, 20),
+        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 })
       );
-      opticMesh.rotation.z = Math.PI / 2;
-      opticMesh.position.set(0, 1.2, 0);
-      opticMesh.name = "optic";
-      scene.add(opticMesh);
+      wax.position.y = 0.78;
+      wax.name = "objArrow";
+      const flame = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.34, 14),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf97316, emissiveIntensity: 2.4 })
+      );
+      flame.position.y = 1.62;
+      flame.name = "objArrow";
+      const candleLight = new THREE.PointLight(0xffb347, 4.5, 7);
+      candleLight.position.y = 1.65;
 
-      function makeArrow(color: number, tag: string) {
-        const g = new THREE.Group();
-        const shaft = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.11, 0.11, 1, 12),
-          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.4 })
-        );
-        shaft.position.y = 0.5;
-        shaft.name = tag;
-        const head = new THREE.Mesh(
-          new THREE.ConeGeometry(0.24, 0.36, 14),
-          new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 })
-        );
-        head.position.y = 1.08;
-        head.name = tag;
-        g.add(shaft, head);
-        g.name = tag;
-        return g;
-      }
+      candleGroup.add(holder, wax, flame, candleLight);
+      scene.add(candleGroup);
 
-      const objArrow = makeArrow(0xfbbf24, "objArrow");
-      objArrow.position.y = 1.2;
-      scene.add(objArrow);
-
-      const imgArrow = makeArrow(0x34d399, "imgArrow");
-      imgArrow.position.y = 1.2;
-      scene.add(imgArrow);
+      // Virtual/Real Image Hologram Candle
+      const imgGroup = new THREE.Group();
+      imgGroup.position.set(-4.3, 1.4, 0);
+      const imgShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.1, 1.0, 14),
+        new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.8, transparent: true, opacity: 0.75 })
+      );
+      imgShaft.position.y = 0.5;
+      const imgTip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18, 0.3, 14),
+        new THREE.MeshStandardMaterial({ color: 0x6ee7b7, emissive: 0x34d399, emissiveIntensity: 1.2, transparent: true, opacity: 0.85 })
+      );
+      imgTip.position.y = 1.1;
+      imgGroup.add(imgShaft, imgTip);
+      scene.add(imgGroup);
 
       const fMarker = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 18, 18),
-        new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0xf87171, emissiveIntensity: 0.45 })
+        new THREE.SphereGeometry(0.22, 18, 18),
+        new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0xef4444, emissiveIntensity: 0.8 })
       );
-      fMarker.position.y = 1.2;
+      fMarker.position.y = 1.4;
       fMarker.name = "fMarker";
       scene.add(fMarker);
 
@@ -183,24 +234,24 @@
         const isMirror = mode.includes("mirror");
         const f = mode === "concave-mirror" || mode === "concave-lens" ? -fMag : fMag;
 
+        opticDisc.material = isMirror ? mirrorMat : glassMat;
+
         const v = isMirror ? (f * u) / (u - f) : (f * u) / (u + f);
         const m = isMirror ? -v / u : v / u;
         const clampedV = Math.max(-11, Math.min(11, v));
-        const clampedM = Math.max(-3.5, Math.min(3.5, m));
+        const clampedM = Math.max(-3.0, Math.min(3.0, m));
 
-        objArrow.position.x = u;
-        objArrow.scale.set(1, 1.8, 1);
-
-        imgArrow.position.x = clampedV;
-        imgArrow.scale.set(1, Math.abs(1.8 * clampedM), 1);
-        imgArrow.rotation.z = clampedM < 0 ? Math.PI : 0;
+        candleGroup.position.x = u;
+        imgGroup.position.x = clampedV;
+        imgGroup.scale.set(1, Math.abs(1.4 * clampedM), 1);
+        imgGroup.rotation.z = clampedM < 0 ? Math.PI : 0;
 
         fMarker.position.x = f;
 
-        const objTop = new THREE.Vector3(u, 1.2 + 1.8, 0);
-        const hitAxis = new THREE.Vector3(0, 1.2 + 1.8, 0);
-        const imgTop = new THREE.Vector3(clampedV, 1.2 + 1.8 * clampedM, 0);
-        const centerHit = new THREE.Vector3(0, 1.2, 0);
+        const objTop = new THREE.Vector3(u, 1.75, 0);
+        const hitAxis = new THREE.Vector3(0, 1.75, 0);
+        const imgTop = new THREE.Vector3(clampedV, 1.4 + 1.4 * clampedM, 0);
+        const centerHit = new THREE.Vector3(0, 1.4, 0);
 
         rayLine1.geometry.setFromPoints([objTop, hitAxis, imgTop]);
         rayLine2.geometry.setFromPoints([objTop, centerHit, imgTop]);
@@ -230,7 +281,7 @@
       renderer.domElement.addEventListener("pointerdown", (e) => {
         setPointer(e);
         raycaster.setFromCamera(pointer, camera);
-        const hits = raycaster.intersectObjects([objArrow, fMarker, opticMesh], true);
+        const hits = raycaster.intersectObjects([candleGroup, fMarker, opticGroup], true);
         if (!hits.length) return;
         const hitName = hits[0].object.name;
         if (hitName === "objArrow" || hitName === "fMarker") {
@@ -256,7 +307,7 @@
           }
           return;
         }
-        const hits = raycaster.intersectObjects([objArrow, fMarker, opticMesh], true);
+        const hits = raycaster.intersectObjects([candleGroup, fMarker, opticGroup], true);
         renderer.domElement.style.cursor = hits.length ? "pointer" : "grab";
       });
 
