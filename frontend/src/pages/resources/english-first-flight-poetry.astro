@@ -769,27 +769,28 @@ const { provider } = loadContent();
     gap: 1.5rem;
   }
 
-  .quiz-card {
+  :global(.quiz-card) {
     background: #fff;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 1.25rem 1.5rem;
   }
 
-  .quiz-question {
+  :global(.quiz-question) {
     font-size: 1.05rem;
     margin-bottom: 1rem;
     color: var(--ink);
   }
 
-  .quiz-options {
+  :global(.quiz-options) {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
     margin-bottom: 1rem;
   }
 
-  .quiz-opt-btn {
+  :global(.quiz-opt-btn) {
+    width: 100%;
     text-align: left;
     padding: 0.75rem 1rem;
     border-radius: var(--radius);
@@ -801,19 +802,19 @@ const { provider } = loadContent();
     color: var(--ink);
   }
 
-  .quiz-opt-btn:hover:not(:disabled) {
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
     background: var(--paper);
     border-color: var(--brand);
   }
 
-  .opt-correct {
+  :global(.opt-correct) {
     background: #d1fae5 !important;
     border-color: #10b981 !important;
     color: #065f46 !important;
     font-weight: 600;
   }
 
-  .opt-wrong {
+  :global(.opt-wrong) {
     background: #fee2e2 !important;
     border-color: #ef4444 !important;
     color: #991b1b !important;
