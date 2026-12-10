@@ -654,18 +654,18 @@ render();
     margin-bottom: 1rem;
   }
 
-  .quiz-card {
+  :global(.quiz-card) {
     padding: 1.5rem;
   }
 
-  .quiz-question {
+  :global(.quiz-question) {
     font-size: 1.08rem;
     font-weight: 600;
     margin-bottom: 1.1rem;
     line-height: 1.5;
   }
 
-  .quiz-options {
+  :global(.quiz-options) {
     list-style: none;
     padding: 0;
     margin: 0 0 1rem;
@@ -673,7 +673,7 @@ render();
     gap: 0.55rem;
   }
 
-  .quiz-opt-btn {
+  :global(.quiz-opt-btn) {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
@@ -683,13 +683,13 @@ render();
     font-weight: 500;
   }
 
-  .opt-correct {
+  :global(.opt-correct) {
     background: #d4f0de !important;
     border-color: var(--success) !important;
     color: var(--success) !important;
   }
 
-  .opt-wrong {
+  :global(.opt-wrong) {
     background: #f8d7d7 !important;
     border-color: var(--danger) !important;
     color: var(--danger) !important;
