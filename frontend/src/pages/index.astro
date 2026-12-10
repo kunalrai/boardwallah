@@ -102,6 +102,34 @@ const subjects = [
       </div>
     </section>
 
+    <!-- Board Exam Countdown & Question of the Day -->
+    <section class="sc-reveal grid two" style="margin-bottom:2.5rem;">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <span class="eyebrow">CBSE Class 10 · 2027</span>
+          <h2 style="margin:0.35rem 0 0.5rem;">⏳ Board Exam Countdown</h2>
+          <p class="muted small" style="margin:0 0 1rem;">Target start date: 15 February 2027 (80 Theory + 20 Internal Assessment per subject).</p>
+        </div>
+        <div style="display:flex;gap:1.25rem;align-items:baseline;">
+          <div>
+            <span id="exam-days" style="font-size:2.4rem;font-weight:800;color:var(--brand);">--</span>
+            <span class="muted small">days left</span>
+          </div>
+          <a class="button secondary small" href="/resources/">Revise Now &rarr;</a>
+        </div>
+      </div>
+
+      <div class="card" id="qotd-card">
+        <span class="eyebrow">From Question Bank</span>
+        <h2 style="margin:0.35rem 0 0.5rem;">💡 Question of the Day</h2>
+        <p id="qotd-text" class="small" style="margin:0 0 0.75rem;">Loading today's CBSE board question...</p>
+        <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="button secondary small" id="qotd-toggle" hidden>Show Answer</button>
+          <span id="qotd-answer" class="small" style="font-weight:600;color:var(--brand);" hidden></span>
+        </div>
+      </div>
+    </section>
+
     <!-- Subject Journey -->
     <section class="sc-reveal" style="margin-bottom:2.5rem;">
       <span class="eyebrow">Your Study Roadmap</span>
@@ -197,5 +225,40 @@ const subjects = [
     }, { threshold: 0.12 });
 
     document.querySelectorAll('.sc-reveal').forEach((el) => observer.observe(el));
+
+    // Board Exam Countdown (Feb 15, 2027)
+    const examDaysEl = document.getElementById('exam-days');
+    if (examDaysEl) {
+      const target = new Date('2027-02-15T09:00:00+05:30').getTime();
+      const diff = Math.max(0, Math.ceil((target - Date.now()) / (1000 * 60 * 60 * 24)));
+      examDaysEl.textContent = String(diff);
+    }
+
+    // Question of the Day from /data/question_bank.json
+    fetch('/data/question_bank.json')
+      .then((r) => r.json())
+      .then((bank) => {
+        const list = Array.isArray(bank) ? bank : (bank.questions || []);
+        if (!list.length) return;
+        const dayIdx = Math.floor(Date.now() / (1000 * 60 * 60 * 24)) % list.length;
+        const item = list[dayIdx];
+        const qText = item.question || item.q || item.prompt;
+        const ans = item.answer || (Array.isArray(item.opts) && typeof item.correct === 'number' ? item.opts[item.correct] : '');
+        const textEl = document.getElementById('qotd-text');
+        const toggleBtn = document.getElementById('qotd-toggle');
+        const ansEl = document.getElementById('qotd-answer');
+        if (textEl && qText) {
+          textEl.textContent = qText;
+          if (toggleBtn && ansEl && ans) {
+            toggleBtn.hidden = false;
+            ansEl.textContent = `Answer: ${ans}`;
+            toggleBtn.addEventListener('click', () => {
+              ansEl.hidden = !ansEl.hidden;
+              toggleBtn.textContent = ansEl.hidden ? 'Show Answer' : 'Hide Answer';
+            });
+          }
+        }
+      })
+      .catch(() => {});
   });
 </script>
