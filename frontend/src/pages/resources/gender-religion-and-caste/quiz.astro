@@ -295,6 +295,17 @@ import Layout from "../../../layouts/Layout.astro";
   }
 
   let userAnswers = {};
+  if (Array.isArray(questions)) {
+    questions.forEach((q) => {
+      if (!Array.isArray(q.opts) || typeof q.correct !== 'number') return;
+      const correctText = q.opts[q.correct];
+      for (let i = q.opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [q.opts[i], q.opts[j]] = [q.opts[j], q.opts[i]];
+      }
+      q.correct = q.opts.indexOf(correctText);
+    });
+  }
 
   function handleSelectOption(qIdx, optIdx) {
     if (userAnswers[qIdx] !== undefined) return; // already answered
