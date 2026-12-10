@@ -29,7 +29,7 @@ const {
 const ogImage = image || "/icons/og-banner.png";
 const ogImageAlt = imageAlt || `${title} - CBSE Class 10 AI Socratic Doubt Tutor`;
 const path = Astro.url.pathname;
-const isApp = isAppLayout ?? (path === "/" || path.startsWith("/chat") || path.startsWith("/portal"));
+const isApp = isAppLayout ?? (path.startsWith("/chat") || path.startsWith("/portal"));
 const canonical = absoluteUrl(path);
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: "/", label: "Ask Boardwallah" },
