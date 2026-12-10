@@ -8,24 +8,46 @@ const { provider } = loadContent();
 
 <Layout
   title={`Sign in | ${provider.name}`}
-  description={`Sign in with Google to keep your trial bookings with ${provider.name} in one place.`}
+  description={`Sign in with Google or Email to keep your trial bookings with ${provider.name} in one place.`}
 >
   <div class="wrap">
     <nav class="small" aria-label="Breadcrumb"><a href="/">Home</a> / Sign in</nav>
     <h1>Sign in</h1>
     <p class="lead">
-      Google sign-in keeps your trial bookings and enquiries together. Booking a trial does not require an account.
+      Sign in to keep your trial bookings, profile, and quiz progress together. Booking a trial does not require an account.
     </p>
 
     <div class="grid two">
       <section class="card" id="auth-card" aria-labelledby="auth-heading">
         <div id="signed-out">
-          <h2 id="auth-heading">Continue with Google</h2>
-          <p class="muted small">
-            We receive only your name, email address and profile picture from Google. We never see your Google password.
-          </p>
-          <button type="button" class="button primary" id="google-signin-btn">Continue with Google</button>
-          <p id="auth-status" role="status" aria-live="polite"></p>
+          <h2 id="auth-heading">Sign in or create an account</h2>
+          <button type="button" class="button primary" id="google-signin-btn" style="width:100%;margin-bottom:1rem;">
+            Continue with Google
+          </button>
+
+          <div style="text-align:center;margin:0.75rem 0;" class="muted small">— or use email —</div>
+
+          <form id="email-auth-form" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <label class="small">
+              <strong>Email</strong>
+              <input type="email" id="auth-email" required placeholder="you@example.com" style="width:100%;margin-top:0.25rem;" />
+            </label>
+            <label class="small">
+              <strong>Password</strong>
+              <input type="password" id="auth-password" required minlength="6" placeholder="At least 6 characters" style="width:100%;margin-top:0.25rem;" />
+            </label>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <button type="submit" class="button primary" id="email-submit-btn">Sign in with Email</button>
+              <button type="button" class="button secondary" id="toggle-mode-btn">Create account</button>
+            </div>
+            <div>
+              <button type="button" id="forgot-password-btn" style="background:none;border:none;padding:0;color:var(--brand);cursor:pointer;font-size:0.88rem;text-decoration:underline;">
+                Forgot password?
+              </button>
+            </div>
+          </form>
+
+          <p id="auth-status" role="status" aria-live="polite" style="margin-top:0.75rem;"></p>
         </div>
 
         <div id="signed-in" hidden>
@@ -36,9 +58,15 @@ const { provider } = loadContent();
             <dt>Email</dt>
             <dd id="profile-email"></dd>
           </dl>
+          <div id="verify-banner" class="notice info" hidden style="margin-bottom:1rem;">
+            Your email is not verified yet.
+            <button type="button" class="button secondary small" id="resend-verify-btn" style="margin-left:0.5rem;">
+              Resend verification email
+            </button>
+          </div>
           <div class="actions">
+            <a class="button primary" href="/profile/">Go to Profile</a>
             <button type="button" class="button secondary" id="sign-out-button">Sign out</button>
-            <a class="button primary" href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a>
           </div>
         </div>
 
@@ -74,6 +102,10 @@ const { provider } = loadContent();
     googleProvider,
     db,
     signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
     signOut,
     onAuthStateChanged,
     doc,
@@ -101,6 +133,14 @@ const { provider } = loadContent();
     const signedOut = document.getElementById("signed-out") as HTMLElement;
     const signedIn = document.getElementById("signed-in") as HTMLElement;
     const signInBtn = document.getElementById("google-signin-btn") as HTMLButtonElement | null;
+    const emailForm = document.getElementById("email-auth-form") as HTMLFormElement;
+    const emailInput = document.getElementById("auth-email") as HTMLInputElement;
+    const passwordInput = document.getElementById("auth-password") as HTMLInputElement;
+    const emailSubmitBtn = document.getElementById("email-submit-btn") as HTMLButtonElement;
+    const toggleModeBtn = document.getElementById("toggle-mode-btn") as HTMLButtonElement;
+    const forgotBtn = document.getElementById("forgot-password-btn") as HTMLButtonElement;
+    const verifyBanner = document.getElementById("verify-banner") as HTMLElement;
+    const resendVerifyBtn = document.getElementById("resend-verify-btn") as HTMLButtonElement;
     const status = document.getElementById("auth-status") as HTMLElement;
     const nameCell = document.getElementById("profile-name") as HTMLElement;
     const emailCell = document.getElementById("profile-email") as HTMLElement;
@@ -108,6 +148,9 @@ const { provider } = loadContent();
     const bookingsCard = document.getElementById("bookings-card") as HTMLElement;
     const bookingsEmpty = document.getElementById("bookings-empty") as HTMLElement;
     const bookingsList = document.getElementById("bookings-list") as HTMLElement;
+
+    let isSignUp = false;
+    let activeUser: User | null = null;
 
     function setStatus(message: string, tone: "info" | "error" | "success") {
       if (!message) {
@@ -162,6 +205,7 @@ const { provider } = loadContent();
           email: user.email ?? "",
           displayName: user.displayName ?? "",
           photoURL: user.photoURL ?? "",
+          emailVerified: user.emailVerified,
           lastLoginAt: serverTimestamp(),
         },
         { merge: true }
@@ -191,15 +235,18 @@ const { provider } = loadContent();
     }
 
     function showSignedIn(user: User) {
+      activeUser = user;
       signedOut.hidden = true;
       signedIn.hidden = false;
       bookingsCard.hidden = false;
       nameCell.textContent = user.displayName ?? "Not provided";
       emailCell.textContent = user.email ?? "";
+      verifyBanner.hidden = user.emailVerified;
       void loadBookingsFromFirestore(user.uid);
     }
 
     function showSignedOut() {
+      activeUser = null;
       signedIn.hidden = true;
       signedOut.hidden = false;
       bookingsCard.hidden = true;
@@ -213,7 +260,6 @@ const { provider } = loadContent();
         if (user) {
           void syncUserToFirestore(user);
           showSignedIn(user);
-          setStatus("", "info");
         } else {
           showSignedOut();
         }
@@ -227,6 +273,66 @@ const { provider } = loadContent();
         } catch (err) {
           const message = err instanceof Error ? err.message : "Google sign-in failed. Please try again.";
           setStatus(message, "error");
+        }
+      });
+
+      toggleModeBtn.addEventListener("click", () => {
+        isSignUp = !isSignUp;
+        emailSubmitBtn.textContent = isSignUp ? "Create account" : "Sign in with Email";
+        toggleModeBtn.textContent = isSignUp ? "Already have an account? Sign in" : "Create account";
+        setStatus("", "info");
+      });
+
+      emailForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!email || !password) return;
+
+        emailSubmitBtn.disabled = true;
+        setStatus(isSignUp ? "Creating your account..." : "Signing you in...", "info");
+        try {
+          if (isSignUp) {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await sendEmailVerification(cred.user);
+            setStatus("Account created! Verification email sent — please check your inbox.", "success");
+          } else {
+            await signInWithEmailAndPassword(auth, email, password);
+            setStatus("", "info");
+          }
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Authentication failed.";
+          setStatus(message, "error");
+        } finally {
+          emailSubmitBtn.disabled = false;
+        }
+      });
+
+      forgotBtn.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        if (!email) {
+          setStatus("Enter your email address above first, then click Forgot password.", "error");
+          return;
+        }
+        setStatus("Sending password reset email...", "info");
+        try {
+          await sendPasswordResetEmail(auth, email);
+          setStatus(`Password reset email sent to ${email}.`, "success");
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Could not send reset email.";
+          setStatus(message, "error");
+        }
+      });
+
+      resendVerifyBtn.addEventListener("click", async () => {
+        if (!activeUser) return;
+        resendVerifyBtn.disabled = true;
+        try {
+          await sendEmailVerification(activeUser);
+          resendVerifyBtn.textContent = "Verification email sent!";
+        } catch {
+          resendVerifyBtn.textContent = "Could not send email";
+          resendVerifyBtn.disabled = false;
         }
       });
 
