@@ -257,13 +257,18 @@ import Layout from "../../../layouts/Layout.astro";
   ];
 
   let userAnswers = {};
+  let currentIdx = 0;
 
   function renderQuiz() {
     const container = document.getElementById('quizApp');
     if (!container) return;
     container.innerHTML = '';
 
-    questions.forEach((qItem, idx) => {
+    const idx = currentIdx;
+    const qItem = questions[idx];
+    if (!qItem) return;
+
+    {
       const card = document.createElement('div');
       card.className = 'quiz-card';
 
@@ -319,7 +324,43 @@ import Layout from "../../../layouts/Layout.astro";
       }
 
       container.appendChild(card);
-    });
+
+      const navDiv = document.createElement('div');
+      navDiv.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:0.75rem;';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'button secondary';
+      prevBtn.textContent = '← Previous';
+      prevBtn.disabled = idx === 0;
+      prevBtn.addEventListener('click', () => {
+        if (currentIdx > 0) {
+          currentIdx--;
+          renderQuiz();
+        }
+      });
+
+      const counter = document.createElement('span');
+      counter.className = 'muted small';
+      counter.textContent = `Question ${idx + 1} of ${questions.length}`;
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'button primary';
+      nextBtn.textContent = idx === questions.length - 1 ? 'Finish' : 'Next →';
+      nextBtn.disabled = idx === questions.length - 1;
+      nextBtn.addEventListener('click', () => {
+        if (currentIdx < questions.length - 1) {
+          currentIdx++;
+          renderQuiz();
+        }
+      });
+
+      navDiv.appendChild(prevBtn);
+      navDiv.appendChild(counter);
+      navDiv.appendChild(nextBtn);
+      container.appendChild(navDiv);
+    }
   }
 
   function updateScoreSummary() {
@@ -340,6 +381,7 @@ import Layout from "../../../layouts/Layout.astro";
 
   function resetQuiz() {
     userAnswers = {};
+    currentIdx = 0;
     renderQuiz();
     updateScoreSummary();
   }
