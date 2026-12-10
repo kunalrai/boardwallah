@@ -1,10 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { loadContent } from "../lib/content";
-import { apiBase, calBookingUrl } from "../lib/site";
+import { calBookingUrl } from "../lib/site";
 
 const { provider } = loadContent();
-const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
 ---
 
 <Layout
@@ -19,20 +18,13 @@ const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
     </p>
 
     <div class="grid two">
-      <section class="card" id="auth-card" data-api={apiBase} data-client-id={clientId} aria-labelledby="auth-heading">
+      <section class="card" id="auth-card" aria-labelledby="auth-heading">
         <div id="signed-out">
           <h2 id="auth-heading">Continue with Google</h2>
           <p class="muted small">
             We receive only your name, email address and profile picture from Google. We never see your Google password.
           </p>
-          {clientId ? null : (
-            <div class="notice info">
-              <strong>Not configured yet.</strong> Set <code>GOOGLE_CLIENT_ID</code> for the API and
-              <code>PUBLIC_GOOGLE_CLIENT_ID</code> for the site, then add this origin as an authorised JavaScript origin in
-              Google Cloud Console.
-            </div>
-          )}
-          <div id="google-button"></div>
+          <button type="button" class="button primary" id="google-signin-btn">Continue with Google</button>
           <p id="auth-status" role="status" aria-live="polite"></p>
         </div>
 
@@ -45,11 +37,14 @@ const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
             <dd id="profile-email"></dd>
           </dl>
           <div class="actions">
-            <a class="button" id="continue-link" href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a>
-            <button class="secondary" id="sign-out-button" type="button">Sign out</button>
+            <button type="button" class="button secondary" id="sign-out-button">Sign out</button>
+            <a class="button primary" href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a>
           </div>
+        </div>
 
-          <h3>Your bookings</h3>
+        <div id="bookings-card" hidden>
+          <h3>Your trial bookings</h3>
+          <p class="muted small" id="bookings-empty" hidden>No trial bookings found for this account yet.</p>
           <p id="bookings-status" role="status" aria-live="polite"></p>
           <ul class="booking-list" id="bookings-list"></ul>
           <p class="hint">Use the private WhatsApp link to view or cancel a booking.</p>
@@ -65,7 +60,7 @@ const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
         </ul>
         <h3>Privacy</h3>
         <p class="muted small">
-          Sign-in details are stored on our server and used only to identify your account. Read the
+          Sign-in details are stored in Firebase / Cloud Firestore and used only to identify your account. Read the
           <a href="/policies/privacy/">privacy policy</a>.
         </p>
       </aside>
@@ -74,227 +69,175 @@ const clientId = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID ?? "";
 </Layout>
 
 <script>
-  type GoogleIdApi = {
-    initialize: (options: { client_id: string; callback: (response: { credential?: string }) => void }) => void;
-    renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
-  };
-
-  type Profile = { id: string; email: string; name: string | null; picture: string | null };
+  import {
+    auth,
+    googleProvider,
+    db,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged,
+    doc,
+    setDoc,
+    serverTimestamp,
+    collection,
+    query,
+    where,
+    orderBy,
+    getDocs,
+    type User,
+  } from "../lib/firebase";
 
   type BookingListItem = {
     id: string;
-    status: string;
-    slot_starts_at: string | null;
-    subjects: string[];
-    locality_code: string;
-    student: { display_name: string };
+    status?: string;
+    slot_starts_at?: string | null;
+    subjects?: string[];
+    locality_code?: string;
+    student?: { display_name?: string };
   };
-
-  const SESSION_KEY = "htp_session";
 
   const card = document.getElementById("auth-card");
   if (card) {
-    const api = card.dataset.api ?? "";
-    const clientId = card.dataset.clientId ?? "";
     const signedOut = document.getElementById("signed-out") as HTMLElement;
     const signedIn = document.getElementById("signed-in") as HTMLElement;
-    const buttonHost = document.getElementById("google-button") as HTMLElement;
+    const signInBtn = document.getElementById("google-signin-btn") as HTMLButtonElement | null;
     const status = document.getElementById("auth-status") as HTMLElement;
     const nameCell = document.getElementById("profile-name") as HTMLElement;
     const emailCell = document.getElementById("profile-email") as HTMLElement;
     const signOutButton = document.getElementById("sign-out-button") as HTMLButtonElement;
+    const bookingsCard = document.getElementById("bookings-card") as HTMLElement;
+    const bookingsEmpty = document.getElementById("bookings-empty") as HTMLElement;
     const bookingsList = document.getElementById("bookings-list") as HTMLElement;
-    const bookingsStatus = document.getElementById("bookings-status") as HTMLElement;
 
-    function setStatus(text: string, tone: "info" | "error" | "success") {
-      status.textContent = text;
-      status.className = text ? `notice ${tone}` : "";
+    function setStatus(message: string, tone: "info" | "error" | "success") {
+      if (!message) {
+        status.textContent = "";
+        status.className = "";
+        return;
+      }
+      status.className = `notice ${tone}`;
+      status.textContent = message;
     }
 
-    function showSignedOut() {
-      signedIn.hidden = true;
-      signedOut.hidden = false;
-      buttonHost.hidden = false;
-      bookingsList.replaceChildren();
-      bookingsStatus.textContent = "";
-      bookingsStatus.className = "";
-    }
-
-    function showSignedIn(profile: Profile, token: string) {
-      nameCell.textContent = profile.name ?? "Not shared by Google";
-      emailCell.textContent = profile.email;
-      signedOut.hidden = true;
-      signedIn.hidden = false;
-      void loadBookings(token);
-    }
-
-    function formatWhen(iso: string | null): string {
-      if (!iso) return "Time to be confirmed";
-      return new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
+    function formatSlot(iso: string | null | undefined): string {
+      if (!iso) return "Slot to be confirmed";
+      const parsed = new Date(iso);
+      if (Number.isNaN(parsed.getTime())) return iso;
+      return parsed.toLocaleString("en-IN", {
         weekday: "short",
         day: "numeric",
         month: "short",
         hour: "numeric",
         minute: "2-digit",
-      }).format(new Date(iso));
-    }
-
-    async function loadBookings(token: string) {
-      bookingsList.replaceChildren();
-      bookingsStatus.textContent = "Loading your bookings...";
-      bookingsStatus.className = "notice info";
-      try {
-        const response = await fetch(`${api}/api/v1/auth/me/bookings`, {
-          headers: { authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) throw new Error("Request failed.");
-        const body = (await response.json()) as { bookings: BookingListItem[] };
-        if (body.bookings.length === 0) {
-          bookingsStatus.textContent = "No bookings yet. A trial you book while signed in shows up here.";
-          bookingsStatus.className = "notice info";
-          return;
-        }
-        bookingsStatus.textContent = "";
-        bookingsStatus.className = "";
-        for (const booking of body.bookings) {
-          const item = document.createElement("li");
-          item.className = "booking-item";
-          const when = document.createElement("strong");
-          when.textContent = formatWhen(booking.slot_starts_at);
-          const who = document.createElement("span");
-          who.textContent = `${booking.student.display_name} · ${booking.subjects.join(", ")} · ${booking.locality_code}`;
-          const status = document.createElement("span");
-          status.className = "tag";
-          status.textContent = booking.status;
-          item.append(when, who, status);
-          bookingsList.append(item);
-        }
-      } catch {
-        bookingsStatus.textContent = "Could not load your bookings right now. Reload the page to try again.";
-        bookingsStatus.className = "notice error";
-      }
-    }
-
-    async function readProblem(response: Response): Promise<string> {
-      const text = await response.text();
-      if (!text) return `Sign-in failed with status ${response.status}.`;
-      try {
-        const body = JSON.parse(text) as { detail?: string; title?: string };
-        return String(body.detail ?? body.title ?? `Sign-in failed with status ${response.status}.`);
-      } catch {
-        return `Sign-in failed with status ${response.status}.`;
-      }
-    }
-
-    async function loadProfile(token: string): Promise<Profile | null> {
-      try {
-        const response = await fetch(`${api}/api/v1/auth/me`, {
-          headers: { authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) return null;
-        const body = (await response.json()) as { user: Profile };
-        return body.user;
-      } catch {
-        return null;
-      }
-    }
-
-    async function handleCredential(response: { credential?: string }) {
-      if (!response.credential) {
-        setStatus("Google did not return a credential. Try again.", "error");
-        return;
-      }
-      setStatus("Signing you in...", "info");
-      try {
-        const result = await fetch(`${api}/api/v1/auth/google`, {
-          method: "POST",
-          headers: { accept: "application/json", "content-type": "application/json" },
-          body: JSON.stringify({ credential: response.credential }),
-        });
-        if (!result.ok) {
-          setStatus(await readProblem(result), "error");
-          return;
-        }
-        const body = (await result.json()) as { user: Profile; session_token: string };
-        window.localStorage.setItem(SESSION_KEY, body.session_token);
-        setStatus("", "info");
-        showSignedIn(body.user, body.session_token);
-      } catch {
-        setStatus("Could not reach the server. Check your connection and try again.", "error");
-      }
-    }
-
-    function loadGoogleScript(): Promise<void> {
-      return new Promise((resolve, reject) => {
-        const existing = document.querySelector<HTMLScriptElement>("script[data-google-gsi]");
-        if (existing) {
-          existing.addEventListener("load", () => resolve());
-          existing.addEventListener("error", () => reject(new Error("Google script failed to load.")));
-          return;
-        }
-        const script = document.createElement("script");
-        script.src = "https://accounts.google.com/gsi/client";
-        script.async = true;
-        script.defer = true;
-        script.dataset.googleGsi = "true";
-        script.addEventListener("load", () => resolve());
-        script.addEventListener("error", () => reject(new Error("Google script failed to load.")));
-        document.head.appendChild(script);
       });
     }
 
-    signOutButton.addEventListener("click", async () => {
-      const token = window.localStorage.getItem(SESSION_KEY);
-      window.localStorage.removeItem(SESSION_KEY);
-      showSignedOut();
-      setStatus("You are signed out.", "success");
-      if (token) {
+    function renderBookings(bookings: BookingListItem[]) {
+      bookingsList.innerHTML = "";
+      if (bookings.length === 0) {
+        bookingsEmpty.hidden = false;
+        return;
+      }
+      bookingsEmpty.hidden = true;
+      for (const item of bookings) {
+        const li = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = `${item.student?.display_name ?? "Student"} — ${formatSlot(item.slot_starts_at)}`;
+        const meta = document.createElement("div");
+        meta.className = "muted small";
+        const subjects = Array.isArray(item.subjects) ? item.subjects.join(", ") : "";
+        meta.textContent = `${item.status ?? "pending"} · ${subjects} · ${item.locality_code ?? ""}`;
+        li.appendChild(title);
+        li.appendChild(meta);
+        bookingsList.appendChild(li);
+      }
+    }
+
+    async function syncUserToFirestore(user: User) {
+      if (!db) return;
+      await setDoc(
+        doc(db, "users", user.uid),
+        {
+          uid: user.uid,
+          email: user.email ?? "",
+          displayName: user.displayName ?? "",
+          photoURL: user.photoURL ?? "",
+          lastLoginAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
+
+    async function loadBookingsFromFirestore(uid: string) {
+      if (!db) {
+        renderBookings([]);
+        return;
+      }
+      try {
+        const q = query(
+          collection(db, "bookings"),
+          where("userId", "==", uid),
+          orderBy("createdAt", "desc")
+        );
+        const snap = await getDocs(q);
+        const items: BookingListItem[] = snap.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<BookingListItem, "id">),
+        }));
+        renderBookings(items);
+      } catch {
+        renderBookings([]);
+      }
+    }
+
+    function showSignedIn(user: User) {
+      signedOut.hidden = true;
+      signedIn.hidden = false;
+      bookingsCard.hidden = false;
+      nameCell.textContent = user.displayName ?? "Not provided";
+      emailCell.textContent = user.email ?? "";
+      void loadBookingsFromFirestore(user.uid);
+    }
+
+    function showSignedOut() {
+      signedIn.hidden = true;
+      signedOut.hidden = false;
+      bookingsCard.hidden = true;
+      bookingsList.innerHTML = "";
+    }
+
+    if (!auth) {
+      setStatus("Firebase is not configured.", "error");
+    } else {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          void syncUserToFirestore(user);
+          showSignedIn(user);
+          setStatus("", "info");
+        } else {
+          showSignedOut();
+        }
+      });
+
+      signInBtn?.addEventListener("click", async () => {
+        setStatus("Signing you in with Google...", "info");
         try {
-          await fetch(`${api}/api/v1/auth/logout`, {
-            method: "POST",
-            headers: { authorization: `Bearer ${token}` },
-          });
-        } catch {
-          // The local token is already gone; the server session expires on its own.
+          await signInWithPopup(auth, googleProvider);
+          setStatus("", "info");
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Google sign-in failed. Please try again.";
+          setStatus(message, "error");
         }
-      }
-    });
-
-    void (async () => {
-      const token = window.localStorage.getItem(SESSION_KEY);
-      if (token) {
-        const profile = await loadProfile(token);
-        if (profile) {
-          showSignedIn(profile, token);
-          return;
-        }
-        window.localStorage.removeItem(SESSION_KEY);
-      }
-      if (!clientId) return;
-
-      try {
-        await loadGoogleScript();
-      } catch {
-        setStatus("Could not load Google sign-in. Check your connection and reload the page.", "error");
-        return;
-      }
-
-      const google = (window as unknown as { google?: { accounts?: { id?: GoogleIdApi } } }).google;
-      const id = google?.accounts?.id;
-      if (!id) {
-        setStatus("Google sign-in is unavailable in this browser.", "error");
-        return;
-      }
-      id.initialize({ client_id: clientId, callback: (response) => void handleCredential(response) });
-      id.renderButton(buttonHost, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "signin_with",
-        shape: "rectangular",
-        width: 300,
       });
-    })();
+
+      signOutButton.addEventListener("click", async () => {
+        try {
+          await signOut(auth);
+          setStatus("You are signed out.", "success");
+        } catch {
+          setStatus("Could not sign out. Please try again.", "error");
+        }
+      });
+    }
   }
 </script>
