@@ -508,7 +508,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     </style>
 
     <script>
-      import { auth, onAuthStateChanged } from "../lib/firebase";
+      import { auth, db, onAuthStateChanged, doc, setDoc, serverTimestamp } from "../lib/firebase";
 
       if (auth) {
         onAuthStateChanged(auth, (user) => {
@@ -525,6 +525,41 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
               link.textContent = "Sign in";
             }
           });
+        });
+
+        window.addEventListener("bw:quiz-score", async () => {
+          const user = auth.currentUser;
+          if (!user || !db) return;
+          try {
+            const raw = localStorage.getItem("boardwallah_quiz_progress") || "{}";
+            const data = JSON.parse(raw) as Record<string, { score?: number; total?: number }>;
+            const entries = Object.values(data).filter(
+              (v) => v && typeof v.score === "number" && typeof v.total === "number"
+            );
+            let totalScore = 0;
+            let totalQuestions = 0;
+            entries.forEach((v) => {
+              totalScore += v.score ?? 0;
+              totalQuestions += v.total ?? 0;
+            });
+            const xp = totalScore * 10 + entries.length * 50;
+            await setDoc(
+              doc(db, "users", user.uid),
+              {
+                uid: user.uid,
+                displayName: user.displayName ?? "Student",
+                xp,
+                quizzesCount: entries.length,
+                totalScore,
+                totalQuestions,
+                quizProgress: data,
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+          } catch {
+            // Ignore Firestore sync errors silently
+          }
         });
       }
     </script>

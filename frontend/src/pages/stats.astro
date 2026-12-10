@@ -54,8 +54,49 @@ const { provider } = loadContent();
       <p class="muted small" id="chapters-empty">You haven't completed any quizzes yet. Pick a subject in <a href="/resources/">Resources</a> to start!</p>
       <ul class="booking-list" id="chapters-list"></ul>
     </section>
+
+    <section class="card" style="margin-top:1.5rem;">
+      <h2>🏆 Leaderboard</h2>
+      <p class="muted small" id="leaderboard-empty">Loading leaderboard...</p>
+      <ol id="leaderboard-list" style="padding-left:1.25rem;margin:0;display:flex;flex-direction:column;gap:0.5rem;"></ol>
+    </section>
   </div>
 </Layout>
+
+<script>
+  import { db, collection, query, orderBy, limit, getDocs } from "../lib/firebase";
+
+  async function loadLeaderboard() {
+    const emptyEl = document.getElementById("leaderboard-empty");
+    const listEl = document.getElementById("leaderboard-list");
+    if (!emptyEl || !listEl || !db) {
+      if (emptyEl) emptyEl.textContent = "Leaderboard unavailable.";
+      return;
+    }
+    try {
+      const q = query(collection(db, "users"), orderBy("xp", "desc"), limit(10));
+      const snap = await getDocs(q);
+      const rows = snap.docs
+        .map((d) => d.data() as { displayName?: string; xp?: number; quizzesCount?: number })
+        .filter((r) => typeof r.xp === "number" && r.xp > 0);
+      if (rows.length === 0) {
+        emptyEl.textContent = "No scores on the leaderboard yet. Sign in and complete a quiz to claim #1!";
+        return;
+      }
+      emptyEl.hidden = true;
+      rows.forEach((r) => {
+        const li = document.createElement("li");
+        const level = Math.floor((r.xp ?? 0) / 100) + 1;
+        li.innerHTML = `<strong>${r.displayName || "Student"}</strong> — ${r.xp} XP <span class="muted small">(Level ${level} · ${r.quizzesCount ?? 0} quizzes)</span>`;
+        listEl.appendChild(li);
+      });
+    } catch {
+      emptyEl.textContent = "Sign in to view the leaderboard.";
+    }
+  }
+
+  void loadLeaderboard();
+</script>
 
 <script is:inline>
   document.addEventListener('DOMContentLoaded', () => {
