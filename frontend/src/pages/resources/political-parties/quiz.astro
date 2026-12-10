@@ -334,6 +334,7 @@ import Layout from "../../../layouts/Layout.astro";
     }
     const badge = document.getElementById('quizScoreBadge');
     if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+    window.dispatchEvent(new CustomEvent('bw:quiz-score', { detail: { score, total: questions.length } }));
 
     const prog = document.getElementById('quizProgressText');
     if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;

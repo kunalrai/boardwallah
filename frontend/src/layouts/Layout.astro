@@ -407,52 +407,15 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
           }
         } catch(e) {}
 
-        // Listen for quiz scores rendered dynamically in DOM
-        const scorePatterns = [
-          /You scored\s+(\d+)\s*\/\s*(\d+)/i,
-          /Score:\s*(\d+)\s*\/\s*(\d+)/i,
-          /Final Score:\s*(\d+)\s*\/\s*(\d+)/i,
-          /(\d+)\s*\/\s*(\d+)\s*\(\d+%\)/
-        ];
-
-        function scanForScore(node) {
-          if (!node || !node.textContent) return;
-          const text = node.textContent;
-          for (const rx of scorePatterns) {
-            const m = text.match(rx);
-            if (m) {
-              const s = parseInt(m[1], 10);
-              const t = parseInt(m[2], 10);
-              if (t >= 5 && t <= 50 && s <= t) {
-                saveScore(s, t);
-                break;
-              }
-            }
+        // Listen for quiz score events dispatched by quiz pages
+        window.addEventListener('bw:quiz-score', (e) => {
+          const detail = e && e.detail;
+          if (!detail) return;
+          const s = parseInt(detail.score, 10);
+          const t = parseInt(detail.total, 10);
+          if (t >= 1 && t <= 100 && s >= 0 && s <= t) {
+            saveScore(s, t);
           }
-        }
-
-        let lastSavedKey = '';
-        let isUpdatingBadge = false;
-
-        window.addEventListener('DOMContentLoaded', () => {
-          const observer = new MutationObserver((mutations) => {
-            if (isUpdatingBadge) return;
-            for (const m of mutations) {
-              const targetEl = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-              if (targetEl && targetEl.closest && targetEl.closest('#bw-chapter-best-score')) continue;
-              if (m.type === 'characterData') {
-                scanForScore(m.target);
-              } else if (m.type === 'childList') {
-                m.addedNodes.forEach(scanForScore);
-              }
-            }
-          });
-
-          observer.observe(document.body, {
-            subtree: true,
-            childList: true,
-            characterData: true
-          });
         });
       })();
     </script>
