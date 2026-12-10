@@ -8,7 +8,7 @@ const { provider } = loadContent();
 
 <Layout
   title={`Your Profile | ${provider.name}`}
-  description={`View your ${provider.name} profile, trial bookings, and quiz progress.`}
+  description={`View and edit your ${provider.name} profile, trial bookings, and quiz progress.`}
 >
   <div class="wrap">
     <nav class="small" aria-label="Breadcrumb"><a href="/">Home</a> / Profile</nav>
@@ -20,13 +20,13 @@ const { provider } = loadContent();
 
     <section class="card" id="profile-signed-out" hidden>
       <h2>You are not signed in</h2>
-      <p class="muted">Sign in with Google to view your profile, bookings, and quiz progress.</p>
+      <p class="muted">Sign in with Google to view and edit your profile.</p>
       <a class="button primary" href="/login/">Sign in with Google</a>
     </section>
 
     <div class="grid two" id="profile-signed-in" hidden>
       <section class="card">
-        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
           <img
             id="user-avatar"
             src=""
@@ -40,17 +40,44 @@ const { provider } = loadContent();
             <p id="user-email" class="muted small" style="margin:0.2rem 0 0;"></p>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="button secondary" id="profile-sign-out">Sign out</button>
-          <a class="button primary" href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a>
-        </div>
-        <p id="profile-status" role="status" aria-live="polite"></p>
+
+        <form id="edit-profile-form" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1.25rem;">
+          <label class="small">
+            <strong>Full Name</strong>
+            <input type="text" id="input-name" name="displayName" placeholder="Your name" required style="width:100%;margin-top:0.25rem;" />
+          </label>
+          <label class="small">
+            <strong>Class / Grade</strong>
+            <select id="input-grade" name="grade" style="width:100%;margin-top:0.25rem;">
+              <option value="Class 10">Class 10 (CBSE)</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            </select>
+          </label>
+          <label class="small">
+            <strong>School</strong>
+            <input type="text" id="input-school" name="school" placeholder="Your school name" style="width:100%;margin-top:0.25rem;" />
+          </label>
+          <label class="small">
+            <strong>Phone (optional)</strong>
+            <input type="tel" id="input-phone" name="phone" placeholder="+91XXXXXXXXXX" style="width:100%;margin-top:0.25rem;" />
+          </label>
+          <div class="actions" style="margin-top:0.25rem;">
+            <button type="submit" class="button primary" id="save-profile-btn">Save Profile</button>
+            <button type="button" class="button secondary" id="profile-sign-out">Sign out</button>
+          </div>
+          <p id="profile-status" role="status" aria-live="polite" style="margin:0;"></p>
+        </form>
       </section>
 
       <section class="card">
         <h2>Your Trial Bookings</h2>
         <p class="muted small" id="profile-bookings-empty" hidden>No trial bookings found for this account yet.</p>
         <ul class="booking-list" id="profile-bookings-list"></ul>
+        <div class="actions" style="margin-top:1rem;">
+          <a class="button primary" href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a>
+        </div>
       </section>
     </div>
   </div>
@@ -62,11 +89,16 @@ const { provider } = loadContent();
     db,
     onAuthStateChanged,
     signOut,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp,
     collection,
     query,
     where,
     orderBy,
     getDocs,
+    type User,
   } from "../lib/firebase";
 
   const loadingEl = document.getElementById("profile-loading") as HTMLElement;
@@ -75,10 +107,23 @@ const { provider } = loadContent();
   const avatarEl = document.getElementById("user-avatar") as HTMLImageElement;
   const nameEl = document.getElementById("user-name") as HTMLElement;
   const emailEl = document.getElementById("user-email") as HTMLElement;
+  const formEl = document.getElementById("edit-profile-form") as HTMLFormElement;
+  const inputName = document.getElementById("input-name") as HTMLInputElement;
+  const inputGrade = document.getElementById("input-grade") as HTMLSelectElement;
+  const inputSchool = document.getElementById("input-school") as HTMLInputElement;
+  const inputPhone = document.getElementById("input-phone") as HTMLInputElement;
+  const saveBtn = document.getElementById("save-profile-btn") as HTMLButtonElement;
   const signOutBtn = document.getElementById("profile-sign-out") as HTMLButtonElement;
   const statusEl = document.getElementById("profile-status") as HTMLElement;
   const bookingsEmpty = document.getElementById("profile-bookings-empty") as HTMLElement;
   const bookingsList = document.getElementById("profile-bookings-list") as HTMLElement;
+
+  let currentUser: User | null = null;
+
+  function setStatus(msg: string, tone: "info" | "success" | "error") {
+    statusEl.textContent = msg;
+    statusEl.className = msg ? `notice ${tone}` : "";
+  }
 
   if (!auth) {
     loadingEl.hidden = true;
@@ -86,6 +131,7 @@ const { provider } = loadContent();
   } else {
     onAuthStateChanged(auth, async (user) => {
       loadingEl.hidden = true;
+      currentUser = user;
       if (!user) {
         signedInEl.hidden = true;
         signedOutEl.hidden = false;
@@ -96,6 +142,7 @@ const { provider } = loadContent();
       signedInEl.hidden = false;
       nameEl.textContent = user.displayName ?? "Student";
       emailEl.textContent = user.email ?? "";
+      inputName.value = user.displayName ?? "";
       if (user.photoURL) {
         avatarEl.src = user.photoURL;
         avatarEl.style.display = "block";
@@ -103,22 +150,41 @@ const { provider } = loadContent();
 
       if (db) {
         try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists()) {
+            const data = snap.data() as {
+              displayName?: string;
+              grade?: string;
+              school?: string;
+              phone?: string;
+            };
+            if (data.displayName) {
+              inputName.value = data.displayName;
+              nameEl.textContent = data.displayName;
+            }
+            if (data.grade) inputGrade.value = data.grade;
+            if (data.school) inputSchool.value = data.school;
+            if (data.phone) inputPhone.value = data.phone;
+          }
+        } catch {
+          // Ignore read errors
+        }
+
+        try {
           const q = query(
             collection(db, "bookings"),
             where("userId", "==", user.uid),
             orderBy("createdAt", "desc")
           );
-          const snap = await getDocs(q);
+          const bSnap = await getDocs(q);
           bookingsList.innerHTML = "";
-          if (snap.empty) {
+          if (bSnap.empty) {
             bookingsEmpty.hidden = false;
           } else {
             bookingsEmpty.hidden = true;
-            snap.docs.forEach((d) => {
+            bSnap.docs.forEach((d) => {
               const data = d.data() as {
                 status?: string;
-                slot_starts_at?: string;
-                subjects?: string[];
                 student?: { display_name?: string };
               };
               const li = document.createElement("li");
@@ -134,12 +200,42 @@ const { provider } = loadContent();
       }
     });
 
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !db) return;
+      saveBtn.disabled = true;
+      setStatus("Saving profile...", "info");
+      try {
+        const displayName = inputName.value.trim();
+        await setDoc(
+          doc(db, "users", currentUser.uid),
+          {
+            uid: currentUser.uid,
+            email: currentUser.email ?? "",
+            displayName,
+            grade: inputGrade.value,
+            school: inputSchool.value.trim(),
+            phone: inputPhone.value.trim(),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        if (displayName) nameEl.textContent = displayName;
+        setStatus("Profile saved!", "success");
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Could not save profile.";
+        setStatus(msg, "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
     signOutBtn.addEventListener("click", async () => {
       try {
         await signOut(auth);
         window.location.href = "/login/";
       } catch {
-        statusEl.textContent = "Could not sign out. Please try again.";
+        setStatus("Could not sign out. Please try again.", "error");
       }
     });
   }

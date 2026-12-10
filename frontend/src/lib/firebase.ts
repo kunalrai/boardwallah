@@ -19,6 +19,7 @@ import {
   getDocs,
   serverTimestamp,
   doc,
+  getDoc,
   setDoc,
   type Firestore,
 } from "firebase/firestore";
@@ -59,6 +60,7 @@ export {
   getDocs,
   serverTimestamp,
   doc,
+  getDoc,
   setDoc,
 };
 export type { User };
