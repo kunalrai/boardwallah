@@ -543,10 +543,10 @@ const englishChapters = [
       </div>
 
       <div class="filter-pills-row" role="tablist" aria-label="Filter by subject">
-        <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+        <button class="filter-pill" data-filter="all" role="tab" aria-selected="false">
           All Chapters <span class="pill-count">56</span>
         </button>
-        <button class="filter-pill" data-filter="maths" role="tab" aria-selected="false">
+        <button class="filter-pill active" data-filter="maths" role="tab" aria-selected="true">
           📐 Mathematics <span class="pill-count">14</span>
         </button>
         <button class="filter-pill" data-filter="science" role="tab" aria-selected="false">
@@ -978,7 +978,7 @@ const englishChapters = [
     const cards = Array.from(document.querySelectorAll('.chapter-card'));
     const sections = Array.from(document.querySelectorAll('section.section:not(.cta-banner)'));
 
-    let currentSubject = 'all';
+    let currentSubject = 'maths';
     let currentStatus = 'all';
 
     function getProgressData() {
