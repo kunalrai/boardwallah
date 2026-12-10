@@ -26,6 +26,8 @@ const {
   isAppLayout,
   htmlClass = "",
 } = Astro.props;
+const ogImage = image || "/icons/og-banner.png";
+const ogImageAlt = imageAlt || `${title} - CBSE Class 10 AI Socratic Doubt Tutor`;
 const path = Astro.url.pathname;
 const isApp = isAppLayout ?? (path === "/" || path.startsWith("/chat") || path.startsWith("/portal"));
 const canonical = absoluteUrl(path);
@@ -62,17 +64,27 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" type="image/png" href="/icons/favicon-32x32.png" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Boardwallah" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={absoluteUrl(image)} />}
-    {image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
-    {image && <meta name="twitter:card" content="summary_large_image" />}
-    {image && <meta name="twitter:image" content={absoluteUrl(image)} />}
+    <meta property="og:image" content={absoluteUrl(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteUrl(ogImage)} />
     <title>{title}</title>
     {schema && (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     )}
+    <!-- Preconnect to CDNs to eliminate connection latency -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://accounts.google.com" />
+    <link rel="dns-prefetch" href="https://accounts.google.com" />
     <!-- KaTeX for crisp mathematical & scientific formula rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -414,14 +426,19 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
           }
         }
 
+        let lastSavedKey = '';
+        let isUpdatingBadge = false;
+
         window.addEventListener('DOMContentLoaded', () => {
           const observer = new MutationObserver((mutations) => {
+            if (isUpdatingBadge) return;
             for (const m of mutations) {
+              const targetEl = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+              if (targetEl && targetEl.closest && targetEl.closest('#bw-mastery-badge')) continue;
               if (m.type === 'characterData') {
                 scanForScore(m.target);
               } else if (m.type === 'childList') {
                 m.addedNodes.forEach(scanForScore);
-                if (m.target) scanForScore(m.target);
               }
             }
           });
