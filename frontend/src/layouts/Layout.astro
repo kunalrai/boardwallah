@@ -343,6 +343,9 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
 
         function getSlug() {
           const parts = path.split('/').filter(Boolean);
+          if (parts.length >= 2 && parts[parts.length - 1] === 'quiz') {
+            return parts[parts.length - 2] || '';
+          }
           return parts[parts.length - 1] || '';
         }
 
