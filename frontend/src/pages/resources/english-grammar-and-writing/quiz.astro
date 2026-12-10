@@ -1,0 +1,618 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: English Grammar And Writing"
+  description="Interactive CBSE Class 10 practice quiz for English Grammar And Writing."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/english-grammar-and-writing/">Notes</a> / Quiz
+    </nav>
+
+
+    <!-- Quiz Section -->
+    <section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Practice: Grammar &amp; Editing</h2>
+          <p class="muted">20 High-yield questions testing reported speech conversion, subject-verb concord, tense correction, and modals.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizApp"></div>
+
+      <div class="quiz-footer-actions">
+        <span class="muted" id="quizProgressText">0 of 20 answered</span>
+        <button class="button secondary" id="resetQuizBtn">Reset Quiz</button>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "Fill in the blank with the correct form of tense: 'By the time the fire brigade arrived, the residents ______ the blaze.'",
+      opts: [
+        "have extinguished",
+        "had extinguished",
+        "will extinguish",
+        "extinguish"
+      ],
+      correct: 1,
+      exp: "When two actions happened in the past, the earlier completed action takes Past Perfect (had + V3), while the subsequent action takes Simple Past (arrived)."
+    },
+    {
+      q: "Identify the error in the sentence: 'Neither the principal nor the lecturers was present at the annual convocation.'",
+      opts: [
+        "Error: 'neither' -> Correction: 'either'",
+        "Error: 'was' -> Correction: 'were'",
+        "Error: 'nor' -> Correction: 'or'",
+        "Error: 'convocation' -> Correction: 'convocations'"
+      ],
+      correct: 1,
+      exp: "In 'Neither...nor' constructions, the verb agrees in number with the nearer subject. Here, 'the lecturers' is plural, so the verb must be 'were'."
+    },
+    {
+      q: "Convert to Indirect Speech: 'The teacher said to Rahul, \"Why are you disturbing the class?\"'",
+      opts: [
+        "The teacher asked Rahul why was he disturbing the class.",
+        "The teacher asked Rahul why he was disturbing the class.",
+        "The teacher told Rahul why you are disturbing the class.",
+        "The teacher asked Rahul if he was disturbing the class."
+      ],
+      correct: 1,
+      exp: "In Wh-interrogatives in indirect speech, the word order becomes assertive (Subject + Verb: 'why he was disturbing', NOT inversion 'why was he disturbing')."
+    },
+    {
+      q: "Select the correct modal: 'You ______ submit the project report today, as tomorrow is a national holiday and no extensions will be granted.'",
+      opts: [
+        "might",
+        "must",
+        "could",
+        "may"
+      ],
+      correct: 1,
+      exp: "'Must' expresses strong obligation and strict requirement imposed by external deadlines or rules."
+    },
+    {
+      q: "Choose the correct determiner: 'Although he made ______ mistakes in the initial draft, the final thesis was deemed flawless.'",
+      opts: [
+        "little",
+        "a few",
+        "much",
+        "a little"
+      ],
+      correct: 1,
+      exp: "'Mistakes' is a countable plural noun; 'a few' signifies a small, countable quantity in a positive sense. 'Little' and 'a little' are strictly for uncountables."
+    },
+    {
+      q: "Complete the sentence with correct subject-verb agreement: 'The Captain, together with his entire crew, ______ awarded medals of honour.'",
+      opts: [
+        "were",
+        "was",
+        "are",
+        "have been"
+      ],
+      correct: 1,
+      exp: "When a singular subject is joined to another noun by parenthetical phrases like 'together with', 'along with', or 'as well as', the verb agrees with the primary subject ('The Captain' - singular: was)."
+    },
+    {
+      q: "Convert to Indirect Speech: 'Mother said to me, \"Do not go near the deep end of the pool.\"'",
+      opts: [
+        "Mother warned me not to go near the deep end of the pool.",
+        "Mother said to me that do not go near the deep end of the pool.",
+        "Mother asked me whether I went near the deep end of the pool.",
+        "Mother ordered me that I should not go near the deep end of the pool."
+      ],
+      correct: 0,
+      exp: "Negative imperative sentences are converted into indirect speech using reported verbs like 'warned' or 'forbade' followed by 'not to + base verb'."
+    },
+    {
+      q: "Identify the error in the sentence: 'Ten kilometres are a long distance to cover on foot without drinking water.'",
+      opts: [
+        "Error: 'are' -> Correction: 'is'",
+        "Error: 'distance' -> Correction: 'distances'",
+        "Error: 'on' -> Correction: 'by'",
+        "Error: 'drinking' -> Correction: 'drank'"
+      ],
+      correct: 0,
+      exp: "When a plural noun denoting distance, money, or time is regarded as a single composite unit, it takes a singular verb ('Ten kilometres is a long distance')."
+    },
+    {
+      q: "Choose the correct option: 'She ______ in this hospital since she completed her medical residency in 2016.'",
+      opts: [
+        "worked",
+        "is working",
+        "has been working",
+        "works"
+      ],
+      correct: 2,
+      exp: "For an action that began at a definite point in the past ('since 2016') and continues up to the present moment, Present Perfect Continuous ('has been working') is required."
+    },
+    {
+      q: "Fill in the blank with the appropriate modal for past ability: 'When my grandfather was young, he ______ swim across the river easily.'",
+      opts: [
+        "should",
+        "could",
+        "might",
+        "can"
+      ],
+      correct: 1,
+      exp: "'Could' is used to express general physical ability in the past."
+    },
+    {
+      q: "Convert to Indirect Speech: 'He said, \"The Earth revolves around the Sun.\"'",
+      opts: [
+        "He said that the Earth revolved around the Sun.",
+        "He said that the Earth revolves around the Sun.",
+        "He told that the Earth had revolved around the Sun.",
+        "He asked if the Earth revolves around the Sun."
+      ],
+      correct: 1,
+      exp: "When the reported clause expresses a scientific law or universal truth, its tense remains unchanged regardless of the reporting verb."
+    },
+    {
+      q: "Choose the correct determiner: '______ of the candidates was given a five-minute window to deliver their opening statement.'",
+      opts: [
+        "All",
+        "Each",
+        "Both",
+        "Many"
+      ],
+      correct: 1,
+      exp: "'Was' is singular; 'Each' takes a singular verb and emphasizes individuals in a group separately."
+    },
+    {
+      q: "Select the sentence with correct punctuation and format for a Formal Letter Subject line:",
+      opts: [
+        "subject - problem of bad roads in our area please help.",
+        "Subject: Urgent Grievance Regarding Dilapidated Roads in Ward 9",
+        "SUBJECT, I am writing to tell you about the roads",
+        "Subject: To the Editor about bad roads"
+      ],
+      correct: 1,
+      exp: "A Formal Letter subject line must be brief, formal, capitalized like a title, and clearly state the specific grievance without emotional pleading."
+    },
+    {
+      q: "In an Analytical Paragraph, which of the following is considered an error in style according to CBSE rubrics?",
+      opts: [
+        "Comparing data points using terms like 'whereas' and 'in contrast'",
+        "Writing 'In my personal opinion, I believe that students are lazy'",
+        "Paraphrasing the title in the introductory sentence",
+        "Highlighting the maximum and minimum values"
+      ],
+      correct: 1,
+      exp: "An analytical paragraph must be completely objective, third-person, and data-driven; inserting personal subjective opinions ('In my personal opinion, I believe') loses marks."
+    },
+    {
+      q: "Identify the error in the sentence: 'Bread and butter are his favourite breakfast every morning.'",
+      opts: [
+        "Error: 'are' -> Correction: 'is'",
+        "Error: 'favourite' -> Correction: 'favor'",
+        "Error: 'breakfast' -> Correction: 'breakfasts'",
+        "Error: 'every' -> Correction: 'each'"
+      ],
+      correct: 0,
+      exp: "When two nouns express a compound idea or a single combined item of food, the subject is treated as singular ('Bread and butter is his favourite breakfast')."
+    },
+    {
+      q: "Fill in the blank with the appropriate determiner: 'There was ______ milk left in the carton, so we could not prepare even one cup of tea.'",
+      opts: [
+        "a little",
+        "little",
+        "few",
+        "a few"
+      ],
+      correct: 1,
+      exp: "'Little' is used with uncountable nouns in a negative sense, meaning 'hardly any', which fits the context that not even one cup could be made."
+    },
+    {
+      q: "Convert to Indirect Speech: 'Doctor said to the patient, \"Take these medicines twice a day after meals.\"'",
+      opts: [
+        "The doctor advised the patient to take those medicines twice a day after meals.",
+        "The doctor told the patient that take these medicines twice a day after meals.",
+        "The doctor asked the patient whether he took these medicines.",
+        "The doctor ordered the patient taking those medicines twice a day."
+      ],
+      correct: 0,
+      exp: "Imperative advice uses the reporting verb 'advised', 'these' changes to 'those', and the verb takes the to-infinitive form ('to take')."
+    },
+    {
+      q: "Choose the correct modal to express moral obligation: 'We ______ defend the environmental biodiversity of our planet for future generations.'",
+      opts: [
+        "may",
+        "ought to",
+        "might",
+        "can"
+      ],
+      correct: 1,
+      exp: "'Ought to' expresses moral duty and ethical responsibility towards society or the planet."
+    },
+    {
+      q: "What is the official CBSE mark distribution for a 5-mark Formal Letter?",
+      opts: [
+        "Format: 3 Marks, Content: 1 Mark, Expression: 1 Mark",
+        "Format: 1 Mark, Content: 2 Marks, Expression: 2 Marks",
+        "Format: 2 Marks, Content: 2 Marks, Expression: 1 Mark",
+        "Format: 1 Mark, Content: 3 Marks, Expression: 1 Mark"
+      ],
+      correct: 1,
+      exp: "Official CBSE rubrics assign 1 Mark for Format (addresses, date, subject, salutation, closure), 2 Marks for Content, and 2 Marks for Expression (accuracy and coherence)."
+    },
+    {
+      q: "Which transitional phrase is best suited for the concluding sentence of an Analytical Paragraph?",
+      opts: [
+        "Now I want to conclude by saying...",
+        "Overall, the data unequivocally demonstrates that...",
+        "At last my essay is finished because...",
+        "I hope the examiner liked this data analysis..."
+      ],
+      correct: 1,
+      exp: "Phrases like 'Overall, the data unequivocally demonstrates that...' provide a formal, objective, and authoritative closure without casual or first-person language."
+    }
+  ];
+
+  let userAnswers = {};
+
+  function renderQuiz() {
+    const container = document.getElementById('quizApp');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((qItem, idx) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+
+      const qTitle = document.createElement('h3');
+      qTitle.className = 'quiz-question';
+      qTitle.textContent = `${idx + 1}. ${qItem.q}`;
+      card.appendChild(qTitle);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'quiz-options';
+
+      qItem.opts.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+
+        if (userAnswers[idx] !== undefined) {
+          btn.disabled = true;
+          if (optIdx === qItem.correct) {
+            btn.classList.add('opt-correct');
+          } else if (userAnswers[idx] === optIdx) {
+            btn.classList.add('opt-wrong');
+          }
+        } else {
+          btn.addEventListener('click', () => {
+            userAnswers[idx] = optIdx;
+            const buttons = optsDiv.querySelectorAll('button');
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === qItem.correct) {
+                b.classList.add('opt-correct');
+              } else if (bIdx === optIdx) {
+                b.classList.add('opt-wrong');
+              }
+            });
+            const fb = document.createElement('div');
+            fb.className = 'quiz-feedback ' + (optIdx === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+            fb.innerHTML = (optIdx === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+            card.appendChild(fb);
+            updateScoreSummary();
+          });
+        }
+        optsDiv.appendChild(btn);
+      });
+
+      card.appendChild(optsDiv);
+
+      if (userAnswers[idx] !== undefined) {
+        const fb = document.createElement('div');
+        fb.className = 'quiz-feedback ' + (userAnswers[idx] === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+        fb.innerHTML = (userAnswers[idx] === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+        card.appendChild(fb);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--ink) !important;
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    border-color: var(--brand) !important;
+    color: var(--ink) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

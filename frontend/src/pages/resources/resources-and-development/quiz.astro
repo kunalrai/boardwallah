@@ -1,0 +1,620 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: Resources And Development"
+  description="Interactive CBSE Class 10 practice quiz for Resources And Development."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/resources-and-development/">Notes</a> / Quiz
+    </nav>
+<section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Quiz</h2>
+          <p class="lead" style="margin-bottom:0;">Test your understanding of Resource Classification, Soils of India, Land Degradation, and Erosion.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- Rendered via script -->
+      </div>
+
+      <div class="quiz-footer-actions">
+        <button type="button" class="button" id="resetQuizBtn">Reset Quiz</button>
+        <span class="small" id="quizProgressText">0 of 20 answered</span>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "1. What is the territorial water limit up to which oceanic resources belong to the nation?",
+      options: [
+        "12 nautical miles (approx 22.2 km) from the coast",
+        "200 nautical miles from the baseline",
+        "1 nautical mile only",
+        "50 kilometers from port cities"
+      ],
+      correct: 0,
+      explanation: "Oceanic area up to 12 nautical miles (22.2 km) from the coast is termed territorial water and resources therein belong to the nation."
+    },
+    {
+      q: "2. Oceanic resources beyond 200 nautical miles of the Exclusive Economic Zone (EEZ) belong to which category?",
+      options: [
+        "Individual Resources",
+        "National Resources",
+        "International Resources governed by international institutions",
+        "Community Resources"
+      ],
+      correct: 2,
+      explanation: "Open ocean resources beyond 200 nautical miles of the EEZ belong to international institutions, and no individual country can utilize them without consent."
+    },
+    {
+      q: "3. What was the historic declaration signed at the United Nations Conference on Environment and Development (UNCED) in Rio de Janeiro in 1992?",
+      options: [
+        "Kyoto Protocol",
+        "Agenda 21",
+        "Paris Climate Agreement",
+        "Montreal Protocol"
+      ],
+      correct: 1,
+      explanation: "Agenda 21 was adopted at the 1992 Rio Earth Summit to achieve global sustainable development and combat environmental damage, poverty, and disease."
+    },
+    {
+      q: "4. What desired percentage of geographical area should be under forest cover according to the National Forest Policy (1952)?",
+      options: [
+        "20%",
+        "25%",
+        "33%",
+        "50%"
+      ],
+      correct: 2,
+      explanation: "The National Forest Policy (1952) outlined that 33% of the geographical area should be under forest cover to maintain ecological equilibrium."
+    },
+    {
+      q: "5. In which Indian states is deforestation due to mining the primary cause of severe land degradation?",
+      options: [
+        "Punjab and Haryana",
+        "Jharkhand, Chhattisgarh, Madhya Pradesh, and Odisha",
+        "Gujarat and Rajasthan",
+        "Kerala and Tamil Nadu"
+      ],
+      correct: 1,
+      explanation: "Open-cast mining and left-behind deep scars in Jharkhand, Chhattisgarh, MP, and Odisha have caused extensive forest loss and land degradation."
+    },
+    {
+      q: "6. What is the major cause of land degradation in Punjab, Haryana, and Western Uttar Pradesh?",
+      options: [
+        "Overgrazing",
+        "Over-irrigation leading to waterlogging, increased salinity, and alkalinity in the soil",
+        "Industrial air pollution",
+        "Forest fires"
+      ],
+      correct: 1,
+      explanation: "Intensive canal irrigation in north-western green revolution belts causes waterlogging and soil salinization, degrading soil fertility."
+    },
+    {
+      q: "7. Which soil is the most widely spread and important soil of India, covering the northern plains and river deltas?",
+      options: [
+        "Black Soil",
+        "Alluvial Soil",
+        "Laterite Soil",
+        "Arid Soil"
+      ],
+      correct: 1,
+      explanation: "Alluvial soil is the most widespread soil in India, deposited by the Indus, Ganga, and Brahmaputra river systems."
+    },
+    {
+      q: "8. What is the difference between 'Khadar' and 'Bhangar' alluvial soil?",
+      options: [
+        "Khadar is old alluvium with kankar; Bhangar is new alluvium",
+        "Khadar is new, fine, fertile alluvium; Bhangar is older alluvium containing higher concentration of kankar nodules",
+        "Khadar is found only on mountain peaks; Bhangar is found in deserts",
+        "Khadar is black in color; Bhangar is yellow"
+      ],
+      correct: 1,
+      explanation: "Khadar is the younger, frequently flooded, more fertile alluvium, whereas Bhangar is the older terrace alluvium containing calcareous kankar nodules."
+    },
+    {
+      q: "9. Which soil type is also famously known as 'Regur Soil' and is ideal for growing cotton?",
+      options: [
+        "Laterite Soil",
+        "Black Soil",
+        "Red Soil",
+        "Forest Soil"
+      ],
+      correct: 1,
+      explanation: "Black soil is called Regur soil or black cotton soil, formed by basaltic lava flows over the Deccan trap."
+    },
+    {
+      q: "10. What unique physical property does Black Soil exhibit during the dry summer season?",
+      options: [
+        "It dissolves into liquid mud",
+        "It develops deep cracks, which aids in proper aeration of the soil",
+        "It turns into pure sand",
+        "It expands by 200% in volume"
+      ],
+      correct: 1,
+      explanation: "Because of its high clay content and moisture retention, black soil develops wide cracks during hot dry weather, facilitating natural aeration."
+    },
+    {
+      q: "11. Why does Red Soil look reddish in color?",
+      options: [
+        "Due to diffusion of iron in crystalline and metamorphic rocks",
+        "Due to chemical pollution from copper factories",
+        "Because it is mixed with brick dust",
+        "Due to high volcanic ash deposition"
+      ],
+      correct: 0,
+      explanation: "Red soils develop a reddish color due to a wide diffusion of iron compounds in crystalline igneous and metamorphic rocks (appearing yellow when hydrated)."
+    },
+    {
+      q: "12. In which regions does 'Laterite Soil' typically develop?",
+      options: [
+        "In cold alpine deserts with sub-zero temperatures",
+        "In areas with high temperatures and heavy tropical rainfall, resulting in intense leaching",
+        "In dry alluvial plains of western Rajasthan",
+        "Along glacier margins in the Himalayas"
+      ],
+      correct: 1,
+      explanation: "Laterite soil forms under conditions of high temperature and intense monsoon rainfall, which causes heavy leaching of silica and lime."
+    },
+    {
+      q: "13. Laterite soil with adequate doses of manure and fertilizers is particularly suitable for which crops in Karnataka, Kerala, and Tamil Nadu?",
+      options: [
+        "Wheat and barley",
+        "Tea, coffee, and cashew nuts",
+        "Jute and cotton",
+        "Mustard and gram"
+      ],
+      correct: 1,
+      explanation: "Laterite soil in the Western Ghats and southern states is ideal for plantation crops like tea, coffee, and cashew nut."
+    },
+    {
+      q: "14. What is 'Gully Erosion'?",
+      options: [
+        "When running water carves out deep channels through clayey soil, creating ravines or badlands",
+        "When wind blows sand over agricultural fields",
+        "When sea waves wash away sandy beaches",
+        "When glacier ice melts into mountain rivers"
+      ],
+      correct: 0,
+      explanation: "Gully erosion occurs when storm runoff cuts deep gullies into the landscape, rendering the land uncultivable (badland), as seen in the Chambal ravines."
+    },
+    {
+      q: "15. What is 'Sheet Erosion'?",
+      options: [
+        "When topsoil is washed away as a broad sheet over large areas down a gentle slope",
+        "When farmers use plastic sheets over crops",
+        "When ice sheets slide down mountain glaciers",
+        "When bedrock is cut by miners"
+      ],
+      correct: 0,
+      explanation: "Sheet erosion is the uniform removal of a thin layer of topsoil over large tracts of land by the broad sheet flow of rainwater."
+    },
+    {
+      q: "16. How does 'Contour Ploughing' prevent soil erosion?",
+      options: [
+        "By digging underground tunnels for water",
+        "By ploughing along the elevation contours of a hill, which decelerates the downhill flow of runoff water",
+        "By removing all rocks from the hillsides",
+        "By covering the hillside in concrete"
+      ],
+      correct: 1,
+      explanation: "Ploughing parallel to contour lines creates natural ridges that interrupt downhill water flow, drastically reducing erosion on slopes."
+    },
+    {
+      q: "17. In which region of India is 'Terrace Farming' extensively practiced to conserve soil on mountain slopes?",
+      options: [
+        "Thar Desert of Rajasthan",
+        "Western and Central Himalayas",
+        "Coastal plains of Odisha",
+        "Sundarbans Delta"
+      ],
+      correct: 1,
+      explanation: "Terrace cultivation is practiced on the rugged slopes of the Western and Central Himalayas (Himachal, Uttarakhand) to prevent soil runoff."
+    },
+    {
+      q: "18. What are 'Shelter Belts' and why are they planted?",
+      options: [
+        "Rows of trees planted to break the force of wind and stabilize coastal sand dunes and desert boundaries",
+        "Emergency concrete shelters built against cyclones",
+        "Fences made of metal wires to catch rainwater",
+        "Underground storage bunkers for grain"
+      ],
+      correct: 0,
+      explanation: "Shelter belts consist of linear tree plantings that act as windbreaks, preventing wind erosion and stabilizing sand dunes in arid and coastal zones."
+    },
+    {
+      q: "19. What are 'Stock' resources?",
+      options: [
+        "Materials in the environment that have the potential to satisfy human needs, but human beings do not possess appropriate technology to access them",
+        "Food items stocked in government warehouses",
+        "Shares bought on the national stock exchange",
+        "Water stored in municipal water tanks"
+      ],
+      correct: 0,
+      explanation: "Stock refers to natural substances (e.g. hydrogen and oxygen in water as clean fuel sources) that cannot be tapped currently due to technological limitations."
+    },
+    {
+      q: "20. What is 'Strip Cropping'?",
+      options: [
+        "Growing wide strips of grass between cultivated crops to break the velocity of wind",
+        "Harvesting crops with motorized combine harvesters",
+        "Stripping all trees from riverbanks",
+        "Growing only one single crop species across an entire state"
+      ],
+      correct: 0,
+      explanation: "Strip cropping involves dividing large open fields into strips where bands of grass are grown alongside crops to cushion and diminish the force of winds."
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((item, idx) => {
+      const qCard = document.createElement('div');
+      qCard.className = 'quiz-card';
+      qCard.id = `qCard_${idx}`;
+
+      const title = document.createElement('h3');
+      title.className = 'quiz-question';
+      title.textContent = item.q;
+      qCard.appendChild(title);
+
+      const optList = document.createElement('div');
+      optList.className = 'quiz-options';
+
+      item.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => handleSelectOption(idx, optIdx));
+        optList.appendChild(btn);
+      });
+      qCard.appendChild(optList);
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+      feedback.id = `feedback_${idx}`;
+      qCard.appendChild(feedback);
+
+      container.appendChild(qCard);
+    });
+  }
+
+  let userAnswers = {};
+
+  function handleSelectOption(qIdx, optIdx) {
+    if (userAnswers[qIdx] !== undefined) return;
+    userAnswers[qIdx] = optIdx;
+
+    const q = questions[qIdx];
+    const isCorrect = (optIdx === q.correct);
+    const card = document.getElementById(`qCard_${qIdx}`);
+    const btns = card.querySelectorAll('.quiz-opt-btn');
+    const fb = document.getElementById(`feedback_${qIdx}`);
+
+    btns.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) {
+        btn.classList.add('opt-correct');
+      } else if (i === optIdx) {
+        btn.classList.add('opt-wrong');
+      }
+    });
+
+    if (isCorrect) {
+      fb.className = 'quiz-feedback feedback-correct';
+      fb.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+    } else {
+      fb.className = 'quiz-feedback feedback-wrong';
+      fb.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+    }
+
+    updateScoreSummary();
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--text);
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--brand) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

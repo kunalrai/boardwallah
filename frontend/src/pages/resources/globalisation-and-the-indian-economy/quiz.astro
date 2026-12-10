@@ -1,0 +1,620 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: Globalisation And The Indian Economy"
+  description="Interactive CBSE Class 10 practice quiz for Globalisation And The Indian Economy."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/globalisation-and-the-indian-economy/">Notes</a> / Quiz
+    </nav>
+<section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Quiz</h2>
+          <p class="lead" style="margin-bottom:0;">Test your understanding of MNCs, Trade Liberalisation, WTO, SEZs, and Fair Globalisation.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- JS rendered -->
+      </div>
+
+      <div class="quiz-footer-actions">
+        <button type="button" class="button" id="resetQuizBtn">Reset Quiz</button>
+        <span class="small" id="quizProgressText">0 of 20 answered</span>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "1. What is a Multinational Corporation (MNC)?",
+      options: [
+        "A company that owns or controls production of goods and services in more than one nation",
+        "A firm that operates exclusively inside municipal city limits",
+        "A charity organization funded by the United Nations",
+        "A state-owned corporation with zero private employees"
+      ],
+      correct: 0,
+      explanation: "An MNC is an enterprise that owns or controls production facilities in multiple countries, seeking cost efficiencies and global markets."
+    },
+    {
+      q: "2. Why do MNCs set up production units in developing countries like China, India, and Vietnam?",
+      options: [
+        "Because these countries have cheap labour, skilled technical manpower, and proximity to large markets",
+        "Because taxes are completely prohibited in these countries",
+        "Because raw materials are provided for free by international banks",
+        "Because environmental laws are non-existent worldwide"
+      ],
+      correct: 0,
+      explanation: "MNCs invest in developing nations because lower wage costs, skilled engineers, and vast consumer markets help reduce production costs by 50% to 60%."
+    },
+    {
+      q: "3. What is an investment made by an MNC to acquire assets (like factories, machinery, and land) in a foreign country called?",
+      options: [
+        "Domestic Capital Expenditure",
+        "Foreign Direct Investment (FDI)",
+        "Public Provident Fund",
+        "Municipal Bond"
+      ],
+      correct: 1,
+      explanation: "Money that is spent by foreign companies to buy assets such as land, building, and machinery abroad is called Foreign Direct Investment (FDI)."
+    },
+    {
+      q: "4. Which of the following is a common way in which MNCs control production in other countries?",
+      options: [
+        "Buying up local companies and expanding their production",
+        "Entering into joint ventures with domestic companies",
+        "Placing orders with small domestic producers under the MNC brand name",
+        "All of the above"
+      ],
+      correct: 3,
+      explanation: "MNCs enter markets through multiple routes: direct acquisitions (e.g. Cargill buying Parakh Foods), joint ventures (Ford with Mahindra), and contract manufacturing."
+    },
+    {
+      q: "5. What is the fundamental outcome of foreign trade on domestic markets?",
+      options: [
+        "It limits buyers to locally produced items only",
+        "It connects markets in different countries, expands consumer choices, and equalizes prices across borders",
+        "It forces all domestic firms to declare bankruptcy",
+        "It bans the use of container ships"
+      ],
+      correct: 1,
+      explanation: "Foreign trade creates an opportunity for producers to reach overseas buyers and gives consumers choices beyond goods produced locally."
+    },
+    {
+      q: "6. What is 'Globalisation' defined as?",
+      options: [
+        "The process of rapid integration or interconnection among countries through trade, foreign investment, and technology",
+        "The isolation of a nation's culture from foreign influence",
+        "The migration of all citizens from villages to big cities",
+        "The establishment of a single global language"
+      ],
+      correct: 0,
+      explanation: "Globalisation is the process of rapid integration or interconnection among countries, characterized by cross-border movement of goods, services, capital, and people."
+    },
+    {
+      q: "7. Which technological innovation revolutionised the transportation of goods across the oceans at drastically lower costs?",
+      options: [
+        "Steam locomotives",
+        "Containerisation (cargo loaded into standardized containers directly onto ships, trains, and trucks)",
+        "Hot air balloons",
+        "Horse carriages"
+      ],
+      correct: 1,
+      explanation: "Containers have led to huge reductions in port handling costs and increased the speed with which exports reach global markets."
+    },
+    {
+      q: "8. What is a 'Trade Barrier'?",
+      options: [
+        "Restrictions (such as taxes on imports or quotas) imposed by a government to regulate the volume and type of goods entering a country",
+        "A concrete wall constructed along sea ports",
+        "A physical gate at airport customs",
+        "A legal ban on printing currencies"
+      ],
+      correct: 0,
+      explanation: "Trade barriers are regulatory mechanisms like tariffs and quotas used by governments to protect domestic producers from foreign competition."
+    },
+    {
+      q: "9. Why did the Indian government put barriers to foreign trade and foreign investment after independence in 1947?",
+      options: [
+        "To protect emerging domestic producers from intense competition from established foreign manufacturers",
+        "Because India had no ships to trade with foreign countries",
+        "Because the British government ordered India not to trade",
+        "Because foreign trade was prohibited by religious scriptures"
+      ],
+      correct: 0,
+      explanation: "Just after independence, Indian industries were at an infant stage; barriers protected domestic manufacturing until industries achieved competitiveness."
+    },
+    {
+      q: "10. In which year did India initiate major economic reforms to liberalise foreign trade and investment?",
+      options: [
+        "1947",
+        "1971",
+        "1991",
+        "2014"
+      ],
+      correct: 2,
+      explanation: "In 1991, India adopted the New Economic Policy (NEP), dismantling import quotas, cutting tariffs, and welcoming foreign direct investment."
+    },
+    {
+      q: "11. What does 'Liberalisation' mean in the context of economic policy?",
+      options: [
+        "Removing barriers or restrictions set by the government on trade and business",
+        "Making all education completely free in private colleges",
+        "Abolishing all courts of law",
+        "Requiring all companies to be owned by the army"
+      ],
+      correct: 0,
+      explanation: "Liberalisation refers to removing state-imposed restrictions, bureaucratic permits, and barriers on foreign trade and investment."
+    },
+    {
+      q: "12. What is the stated primary objective of the World Trade Organization (WTO)?",
+      options: [
+        "To liberalise international trade and promote free, rules-based commerce among nations",
+        "To collect taxes for the United Nations military",
+        "To fix the prices of all consumer goods worldwide",
+        "To run international airlines"
+      ],
+      correct: 0,
+      explanation: "The WTO aims to liberalise international trade by establishing multilateral rules and negotiating the removal of trade barriers."
+    },
+    {
+      q: "13. What is a major criticism leveled against the World Trade Organization by developing nations?",
+      options: [
+        "It forces developing nations to remove barriers while developed countries like the US continue to heavily subsidize their own agricultural exports",
+        "It holds all meetings in developing countries",
+        "It bans developing countries from joining",
+        "It provides loans only to wealthy nations"
+      ],
+      correct: 0,
+      explanation: "Developing countries argue that WTO rules are unfair: developed nations retain massive agricultural subsidies while forcing developing nations to open their markets."
+    },
+    {
+      q: "14. Which Indian company is an example of an emerging Multinational Corporation (MNC)?",
+      options: [
+        "Tata Motors (automobiles)",
+        "Infosys (IT services)",
+        "Ranbaxy (pharmaceuticals)",
+        "All of the above"
+      ],
+      correct: 3,
+      explanation: "Indian companies such as Tata Motors, Infosys, Ranbaxy, Asian Paints, and Sundaram Fasteners have expanded operations globally as MNCs."
+    },
+    {
+      q: "15. What are 'Special Economic Zones' (SEZs)?",
+      options: [
+        "Designated industrial zones with world-class facilities (electricity, water, roads) and tax holidays to attract foreign investment",
+        "Agricultural lands where farming is prohibited by international decree",
+        "Border areas reserved exclusively for military drills",
+        "Forest reserves where no human entry is permitted"
+      ],
+      correct: 0,
+      explanation: "SEZs are industrial areas developed by governments offering top-notch infrastructure, 5-year tax exemptions, and flexible labor laws to attract MNC investment."
+    },
+    {
+      q: "16. Which domestic sector in India was severely hit by competition from cheap imports under globalisation?",
+      options: [
+        "Information Technology",
+        "Small-scale manufacturing (batteries, capacitors, plastic toys, dairy, vegetable oil)",
+        "Call center customer support",
+        "Software programming"
+      ],
+      correct: 1,
+      explanation: "Small-scale manufacturing industries employing millions of workers suffered shutdowns and job losses due to inexpensive mass-produced imports (e.g. from China)."
+    },
+    {
+      q: "17. How has globalisation impacted employment conditions for industrial workers in India?",
+      options: [
+        "It has made all jobs permanent with lifetime pensions",
+        "Workers are increasingly hired on a flexible, temporary, contractual basis to keep labor costs low for global competitiveness",
+        "It has doubled the paid vacation time for factory workers",
+        "It has banned overtime work completely"
+      ],
+      correct: 1,
+      explanation: "Intense global competition has forced employers to adopt 'flexible labor', hiring workers on temporary contracts with no job security or benefits."
+    },
+    {
+      q: "18. What does 'Fair Globalisation' demand?",
+      options: [
+        "That globalisation creates opportunities for all and benefits are shared better among all strata of society",
+        "That all foreign trade is banned permanently",
+        "That rich countries receive 100% of global profits",
+        "That developing nations stop using modern computers"
+      ],
+      correct: 0,
+      explanation: "Fair globalisation emphasizes that trade policies should benefit small producers, protect workers' statutory rights, and ensure equitable prosperity."
+    },
+    {
+      q: "19. How can governments ensure that globalisation becomes fairer?",
+      options: [
+        "Strictly enforcing labour laws to ensure workers get their rights",
+        "Supporting small producers to improve their performance until they are strong enough to compete",
+        "Negotiating at the WTO for fairer rules in alliance with other developing nations",
+        "All of the above"
+      ],
+      correct: 3,
+      explanation: "Governments can play a crucial role by enforcing labor standards, shielding vulnerable small manufacturers, and forming coalitions to demand parity at the WTO."
+    },
+    {
+      q: "20. Why do consumers from urban well-off sections enjoy greater benefits from globalisation?",
+      options: [
+        "They have greater choice of higher-quality goods (automobiles, electronics, clothing) at competitive, lower prices",
+        "They are exempted from paying income tax by MNCs",
+        "MNCs provide them with free housing",
+        "They are given diplomatic passports by the WTO"
+      ],
+      correct: 0,
+      explanation: "Urban affluent consumers have benefited significantly from enhanced choices, improved product quality, and competitive pricing across consumer durables."
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((item, idx) => {
+      const qCard = document.createElement('div');
+      qCard.className = 'quiz-card';
+      qCard.id = `qCard_${idx}`;
+
+      const title = document.createElement('h3');
+      title.className = 'quiz-question';
+      title.textContent = item.q;
+      qCard.appendChild(title);
+
+      const optList = document.createElement('div');
+      optList.className = 'quiz-options';
+
+      item.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => handleSelectOption(idx, optIdx));
+        optList.appendChild(btn);
+      });
+      qCard.appendChild(optList);
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+      feedback.id = `feedback_${idx}`;
+      qCard.appendChild(feedback);
+
+      container.appendChild(qCard);
+    });
+  }
+
+  let userAnswers = {};
+
+  function handleSelectOption(qIdx, optIdx) {
+    if (userAnswers[qIdx] !== undefined) return;
+    userAnswers[qIdx] = optIdx;
+
+    const q = questions[qIdx];
+    const isCorrect = (optIdx === q.correct);
+    const card = document.getElementById(`qCard_${qIdx}`);
+    const btns = card.querySelectorAll('.quiz-opt-btn');
+    const fb = document.getElementById(`feedback_${qIdx}`);
+
+    btns.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) {
+        btn.classList.add('opt-correct');
+      } else if (i === optIdx) {
+        btn.classList.add('opt-wrong');
+      }
+    });
+
+    if (isCorrect) {
+      fb.className = 'quiz-feedback feedback-correct';
+      fb.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+    } else {
+      fb.className = 'quiz-feedback feedback-wrong';
+      fb.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+    }
+
+    updateScoreSummary();
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--text);
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--brand) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

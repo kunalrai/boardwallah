@@ -1,0 +1,618 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: English Footprints Without Feet"
+  description="Interactive CBSE Class 10 practice quiz for English Footprints Without Feet."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/english-footprints-without-feet/">Notes</a> / Quiz
+    </nav>
+
+
+    <!-- Quiz Section -->
+    <section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Practice: Footprints Without Feet</h2>
+          <p class="muted">20 High-yield MCQs testing narrative twists, character motives, irony, and textual comprehension.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizApp"></div>
+
+      <div class="quiz-footer-actions">
+        <span class="muted" id="quizProgressText">0 of 20 answered</span>
+        <button class="button secondary" id="resetQuizBtn">Reset Quiz</button>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "What medical treatment did Dr. James Herriot administer to cure Tricki in 'A Triumph of Surgery'?",
+      opts: [
+        "A series of complex surgeries to remove abdominal fat",
+        "No medicinal treatment; only controlled diet, abundant water, and energetic rough play with other dogs",
+        "Daily injections of vitamins and expensive medicines imported from London",
+        "A strict bed-rest regimen with sleeping pills"
+      ],
+      correct: 1,
+      exp: "Dr. Herriot gave Tricki no medical drugs whatsoever; simply cutting down his over-rich diet, giving him water, and letting him run with other dogs restored his health naturally."
+    },
+    {
+      q: "In 'The Thief's Story', why did Hari Singh return to Anil's room after successfully stealing the 600 rupees?",
+      opts: [
+        "He forgot his train ticket to Lucknow",
+        "The police surrounded the railway station",
+        "He realized that literacy and education from Anil could make him a genuinely respected man, which was worth far more than stolen money",
+        "He wanted to steal Anil's wristwatch as well"
+      ],
+      correct: 2,
+      exp: "Standing on the station platform, Hari realized that money could only provide temporary, anxious luxury, while learning to write sentences could give him lasting dignity and respect."
+    },
+    {
+      q: "How did Anil react the morning after the theft in 'The Thief's Story'?",
+      opts: [
+        "He called the police and had Hari arrested",
+        "He gave Hari a still-damp 50-rupee note, promised regular wages, and never mentioned the theft",
+        "He threw Hari out of his house in anger",
+        "He deducted 600 rupees from Hari's future salary"
+      ],
+      correct: 1,
+      exp: "Anil gave Hari a damp 50-rupee note and promised he would now receive regular pay. He knew about the theft and return, but showed no anger, cementing Hari's reform."
+    },
+    {
+      q: "In 'The Midnight Visitor', how did Ausable convince Max that a balcony existed outside his window?",
+      opts: [
+        "He showed Max forged architectural blueprints of the hotel",
+        "He casually and convincingly complained that it was the second time that month someone had entered his room through that nuisance of a balcony",
+        "He pointed to a curtain that fluttered in the breeze",
+        "Fowler confirmed the presence of the balcony to save Ausable"
+      ],
+      correct: 1,
+      exp: "Ausable spoke with such natural irritation about the balcony belonging to the next apartment that Max believed him without checking."
+    },
+    {
+      q: "Who was actually knocking at the door when Ausable claimed it was the police in 'The Midnight Visitor'?",
+      opts: [
+        "The hotel manager demanding room rent",
+        "Henry the waiter, bringing the bottle of wine and two glasses Ausable had ordered",
+        "Secret service commandos ready to arrest Max",
+        "The French police commissioner"
+      ],
+      correct: 1,
+      exp: "It was Henry the waiter bringing drinks. Ausable's swift invention that it was the police caused Max to leap to his death through the window."
+    },
+    {
+      q: "What was Horace Danby's secret passion that drove him to commit one burglary every year in 'A Question of Trust'?",
+      opts: [
+        "Collecting expensive antique sports cars",
+        "Buying rare and precious books through an undercover agent",
+        "Financing luxury international vacations",
+        "Gambling at horse races in London"
+      ],
+      correct: 1,
+      exp: "Horace Danby loved rare, expensive books and robbed a safe once every year to secretly purchase them via an agent."
+    },
+    {
+      q: "How did the young woman in red trick Horace Danby at Shotover Grange?",
+      opts: [
+        "She held him at gunpoint until police arrived",
+        "She posed convincingly as the lady of the house, getting him to open the safe without gloves to bypass her 'forgotten' code",
+        "She offered to partner with him in future burglaries",
+        "She called the servants back from the cinema"
+      ],
+      correct: 1,
+      exp: "Speaking with calm domestic authority and petting the dog Sherry, she posed as the mistress who had forgotten the code, tricking Horace into opening the safe with bare hands."
+    },
+    {
+      q: "Why was Constable Jaffers flabbergasted when trying to arrest Griffin in 'Footprints without Feet'?",
+      opts: [
+        "Griffin turned into a wild beast",
+        "He had to arrest a man who had removed his bandages, spectacles, and clothes, becoming completely headless and invisible",
+        "Griffin offered him a massive bribe",
+        "The magistrate cancelled the arrest warrant at the last moment"
+      ],
+      correct: 1,
+      exp: "Constable Jaffers arrived with a warrant and found himself in the absurd position of having to arrest a man who was stripping off his clothes and becoming entirely invisible."
+    },
+    {
+      q: "What scientific discovery proved that the twelve gold spots on a Monarch butterfly pupa were not merely decorative in 'The Making of a Scientist'?",
+      opts: [
+        "They reflected sunlight to frighten away predatory wasps",
+        "They produced a vital insect hormone indispensable for the butterfly's complete development into an adult",
+        "They absorbed moisture during harsh dry spells",
+        "They stored nectar for the emerging butterfly"
+      ],
+      correct: 1,
+      exp: "Ebright and his partner built a device proving that the spots produced a hormone necessary for the pupa to develop into a normal butterfly."
+    },
+    {
+      q: "Why do Viceroy butterflies mimic Monarch butterflies according to Ebright's research?",
+      opts: [
+        "To mate with Monarch butterflies during spring",
+        "Because Monarchs taste terrible to birds, so copying Monarch markings protects Viceroys from being eaten",
+        "To confuse human butterfly collectors",
+        "Because Viceroys lack natural pigmentation"
+      ],
+      correct: 1,
+      exp: "Birds find Monarch butterflies distasteful; Viceroys taste good to birds, so mimicking Monarchs prevents birds from preying on them."
+    },
+    {
+      q: "In 'The Necklace', why was Mathilde Loisel utterly miserable with her social life at the start of the story?",
+      opts: [
+        "Her husband was abusive and cruel",
+        "She felt born for all delicacies and luxuries, yet lived in an unadorned apartment with worn-out walls and shabby chairs",
+        "She was forced to work 14 hours a day in a factory",
+        "Her family had disowned her for marrying a clerk"
+      ],
+      correct: 1,
+      exp: "Mathilde suffered constantly, feeling that she was born for aristocratic luxury, elegant dinners, and high fashion, while trapped in modest clerk circumstances."
+    },
+    {
+      q: "How much did the Loisels pay to purchase the replacement diamond necklace to return to Madame Forestier?",
+      opts: [
+        "500 francs",
+        "36,000 francs (negotiated down from 40,000 francs)",
+        "100,000 francs",
+        "4,000 francs"
+      ],
+      correct: 1,
+      exp: "At the Palais-Royal, they found a string of diamonds priced at 40,000 francs, which the jeweller agreed to let go for 36,000 francs."
+    },
+    {
+      q: "What was the shocking revelation made by Madame Forestier at the conclusion of 'The Necklace'?",
+      opts: [
+        "She had stolen the original necklace from the Queen",
+        "Her original necklace was an imitation made of paste glass worth only 500 francs at most",
+        "She had known all along that Mathilde replaced it",
+        "She refused to return the 36,000 franc necklace"
+      ],
+      correct: 1,
+      exp: "Forestier held Mathilde's hands in deep pity, revealing that her original necklace was costume jewellery made of paste, worth a maximum of 500 francs."
+    },
+    {
+      q: "Why was Sulekha nicknamed 'Bholi' by her family and village?",
+      opts: [
+        "Because she was born during a full moon festival",
+        "Because a childhood fall from a cot damaged part of her brain, making her a slow, simple backward child",
+        "Because she loved listening to temple bells",
+        "Because her father was the village chief"
+      ],
+      correct: 1,
+      exp: "When she was ten months old, she fell off a cot on her head, damaging some part of her brain, which led everyone to call her Bholi, the simpleton."
+    },
+    {
+      q: "Who was the primary person responsible for transforming Bholi from a frightened, stammering girl into a self-confident young woman?",
+      opts: [
+        "Her father, Numberdar Ramlal",
+        "Her schoolteacher, who spoke with affection, encouragement, and infinite patience",
+        "The village Tehsildar",
+        "Bishamber Nath, who offered to marry her"
+      ],
+      correct: 1,
+      exp: "Her kind schoolteacher never mocked her stammer, gave her loving encouragement, and instilled in her the self-respect that transformed her character."
+    },
+    {
+      q: "Why did Bholi throw the wedding garland into the sacred fire and refuse to marry Bishamber Nath?",
+      opts: [
+        "She decided to elope with someone else",
+        "Because Bishamber humiliated her father and greedily demanded 5,000 rupees in dowry upon seeing her pockmarked face",
+        "Because the wedding priest arrived late",
+        "Because her mother told her to cancel the wedding"
+      ],
+      correct: 1,
+      exp: "Witnessing her father weeping and placing his turban at Bishamber's feet over a 5,000 rupee dowry demand, Bholi rejected the mean, greedy coward."
+    },
+    {
+      q: "In 'The Book That Saved the Earth', what did Think-Tank initially mistake Earthling library books for?",
+      opts: [
+        "Earthling hats and clothing items",
+        "Sandwiches used as crude communication and dietary devices",
+        "Weapons of mass destruction",
+        "Secret code cylinders"
+      ],
+      correct: 1,
+      exp: "Think-Tank, observing the rectangular shape of books, deduced with supreme arrogance that they were Earthling 'sandwiches' for eating."
+    },
+    {
+      q: "Which specific nursery rhyme from 'Mother Goose' caused Think-Tank to panic and believe Earthlings were launching an attack on Mars?",
+      opts: [
+        "Baa Baa Black Sheep",
+        "Humpty Dumpty sat on a wall, whose illustration resembled Think-Tank's egg-shaped head",
+        "Twinkle Twinkle Little Star",
+        "Jack and Jill went up the hill"
+      ],
+      correct: 1,
+      exp: "Seeing the Humpty Dumpty picture, Think-Tank believed Earthlings had photographed his large head and were planning to 'have a great fall' on Mars, triggering his retreat."
+    },
+    {
+      q: "In 'The Hack Driver', what did the junior assistant lawyer fail to realize throughout his entire visit to New Mullion?",
+      opts: [
+        "That Oliver Lutkins had died five years earlier",
+        "That Bill the friendly hack driver was Oliver Lutkins himself, taking him on a wild goose chase for money and laughs",
+        "That New Mullion was an abandoned ghost town",
+        "That his legal firm had sent him to the wrong state"
+      ],
+      correct: 1,
+      exp: "The hack driver introduced himself as Bill Magnuson and drove the lawyer around town collecting hourly fees, laughing all along because he was Lutkins himself."
+    },
+    {
+      q: "What is the common thread running through the protagonists of 'Footprints Without Feet' (supplementary reader)?",
+      opts: [
+        "All characters achieve extraordinary material wealth",
+        "Outward appearances, social pretenses, and first impressions are repeatedly subverted by deeper psychological and moral truths",
+        "Every story ends with an armed confrontation",
+        "Science is portrayed as an unquestionable moral good"
+      ],
+      correct: 1,
+      exp: "From Ausable's fat appearance and Horace's respectable facade to Mathilde's fake necklace and Bholi's hidden strength, appearance vs. reality is the central unifying motif."
+    }
+  ];
+
+  let userAnswers = {};
+
+  function renderQuiz() {
+    const container = document.getElementById('quizApp');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((qItem, idx) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+
+      const qTitle = document.createElement('h3');
+      qTitle.className = 'quiz-question';
+      qTitle.textContent = `${idx + 1}. ${qItem.q}`;
+      card.appendChild(qTitle);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'quiz-options';
+
+      qItem.opts.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+
+        if (userAnswers[idx] !== undefined) {
+          btn.disabled = true;
+          if (optIdx === qItem.correct) {
+            btn.classList.add('opt-correct');
+          } else if (userAnswers[idx] === optIdx) {
+            btn.classList.add('opt-wrong');
+          }
+        } else {
+          btn.addEventListener('click', () => {
+            userAnswers[idx] = optIdx;
+            const buttons = optsDiv.querySelectorAll('button');
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === qItem.correct) {
+                b.classList.add('opt-correct');
+              } else if (bIdx === optIdx) {
+                b.classList.add('opt-wrong');
+              }
+            });
+            const fb = document.createElement('div');
+            fb.className = 'quiz-feedback ' + (optIdx === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+            fb.innerHTML = (optIdx === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+            card.appendChild(fb);
+            updateScoreSummary();
+          });
+        }
+        optsDiv.appendChild(btn);
+      });
+
+      card.appendChild(optsDiv);
+
+      if (userAnswers[idx] !== undefined) {
+        const fb = document.createElement('div');
+        fb.className = 'quiz-feedback ' + (userAnswers[idx] === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+        fb.innerHTML = (userAnswers[idx] === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+        card.appendChild(fb);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--ink) !important;
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    border-color: var(--brand) !important;
+    color: var(--ink) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

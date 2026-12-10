@@ -1,0 +1,618 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: Heredity"
+  description="Interactive CBSE Class 10 practice quiz for Heredity."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/heredity/">Notes</a> / Quiz
+    </nav>
+
+
+    <!-- Quiz Section -->
+    <section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Practice: Heredity</h2>
+          <p class="muted">20 High-yield questions testing Mendelian ratios, sex determination, dominant vs. recessive alleles, and genetic crosses.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizApp"></div>
+
+      <div class="quiz-footer-actions">
+        <span class="muted" id="quizProgressText">0 of 20 answered</span>
+        <button class="button secondary" id="resetQuizBtn">Reset Quiz</button>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "What was the observed phenotypic ratio in the F2 generation of Mendel's monohybrid cross between pure tall and pure dwarf pea plants?",
+      opts: [
+        "1 Tall : 1 Dwarf",
+        "3 Tall : 1 Dwarf",
+        "9 Tall : 3 Dwarf : 3 Tall : 1 Dwarf",
+        "2 Tall : 2 Dwarf"
+      ],
+      correct: 1,
+      exp: "Self-pollination of F1 heterozygous plants (Tt × Tt) produces an F2 phenotypic ratio of 3 tall plants to 1 dwarf plant (75% tall : 25% dwarf)."
+    },
+    {
+      q: "What is the exact genotypic ratio obtained in the F2 generation of a monohybrid cross?",
+      opts: [
+        "3 : 1",
+        "1 TT : 2 Tt : 1 tt",
+        "9 : 3 : 3 : 1",
+        "1 : 1"
+      ],
+      correct: 1,
+      exp: "The genotypic distribution of Tt × Tt is 1 homozygous dominant (TT) : 2 heterozygous dominant (Tt) : 1 homozygous recessive (tt)."
+    },
+    {
+      q: "Why were all plants in the F1 generation tall when pure tall (TT) pea plants were crossed with pure dwarf (tt) plants?",
+      opts: [
+        "Because the dwarf allele 't' was completely destroyed",
+        "Because tallness is a dominant trait governed by allele 'T', which completely masks the expression of the recessive dwarf allele 't'",
+        "Because dwarf plants cannot grow in sunlight",
+        "Because Mendel only planted tall seeds in F1"
+      ],
+      correct: 1,
+      exp: "Under Mendel's Law of Dominance, when two contrasting alleles are brought together in a hybrid, only the dominant allele expresses itself."
+    },
+    {
+      q: "What phenotypic ratio is obtained in the F2 generation of a Mendelian dihybrid cross (e.g., Round Yellow × Wrinkled Green)?",
+      opts: [
+        "3 : 1",
+        "1 : 2 : 1",
+        "9 : 3 : 3 : 1",
+        "12 : 3 : 1"
+      ],
+      correct: 2,
+      exp: "A dihybrid cross produces a phenotypic ratio of 9 Round Yellow : 3 Round Green : 3 Wrinkled Yellow : 1 Wrinkled Green."
+    },
+    {
+      q: "Which fundamental law of genetics is demonstrated by the appearance of novel recombinant phenotypes (Round Green and Wrinkled Yellow) in a dihybrid cross?",
+      opts: [
+        "Law of Dominance",
+        "Law of Segregation",
+        "Law of Independent Assortment",
+        "Law of Co-dominance"
+      ],
+      correct: 2,
+      exp: "The Law of Independent Assortment states that alleles of different genes segregate independently of one another during gamete formation."
+    },
+    {
+      q: "How many total chromosomes and pairs of chromosomes are present in a normal human diploid somatic cell?",
+      opts: [
+        "23 chromosomes (11.5 pairs)",
+        "46 chromosomes (23 pairs: 22 autosome pairs + 1 sex chromosome pair)",
+        "48 chromosomes (24 pairs)",
+        "44 chromosomes (22 pairs)"
+      ],
+      correct: 1,
+      exp: "Human cells contain 46 chromosomes organized as 23 pairs: 22 homologous pairs of autosomes and 1 pair of allosomes (sex chromosomes)."
+    },
+    {
+      q: "What are the sex chromosomes present in human males and females, respectively?",
+      opts: [
+        "Males: XX; Females: XY",
+        "Males: XY; Females: XX",
+        "Males: YY; Females: XX",
+        "Males: XO; Females: XX"
+      ],
+      correct: 1,
+      exp: "Human females possess two homomorphic X chromosomes (XX); human males possess one X and one smaller Y chromosome (XY)."
+    },
+    {
+      q: "What is the statistical probability of a human couple having a male or female baby at each pregnancy?",
+      opts: [
+        "75% male, 25% female",
+        "Exactly 50% male, 50% female (1:1 ratio)",
+        "100% dependent on the mother's diet",
+        "60% female, 40% male"
+      ],
+      correct: 1,
+      exp: "Sperm carry X and Y chromosomes in equal 50:50 proportions; thus, every fertilization has an equal 1:1 probability of yielding a boy or girl."
+    },
+    {
+      q: "Scientifically, which parent determines the sex of the child in human beings, and why?",
+      opts: [
+        "The mother, because she carries the fetus in her uterus",
+        "The father, because human males are heterogametic and produce two different types of sperm (50% X and 50% Y)",
+        "Both parents equally contribute Y chromosomes",
+        "The environment and temperature determine it"
+      ],
+      correct: 1,
+      exp: "Mothers contribute only X chromosomes. The father produces 50% X-bearing and 50% Y-bearing sperm; fertilization by an X-sperm yields a girl (XX), and by a Y-sperm yields a boy (XY)."
+    },
+    {
+      q: "In which of the following animals is sex determined environmentally by temperature rather than by sex chromosomes?",
+      opts: [
+        "Human beings and chimpanzees",
+        "Certain reptiles like turtles and lizards",
+        "Birds and domestic chickens",
+        "Pea plants"
+      ],
+      correct: 1,
+      exp: "In reptiles such as turtles and crocodiles, the temperature at which fertilized eggs are incubated during development dictates whether embryos become male or female."
+    },
+    {
+      q: "What term describes a cross between an individual with an unknown dominant phenotype and a homozygous recessive individual to determine the unknown genotype?",
+      opts: [
+        "Monohybrid cross",
+        "Test cross",
+        "Dihybrid cross",
+        "Reciprocal cross"
+      ],
+      correct: 1,
+      exp: "A test cross involves mating an organism displaying the dominant phenotype with a homozygous recessive individual to verify if it is homozygous or heterozygous."
+    },
+    {
+      q: "Which scientist is universally celebrated as the 'Father of Genetics' for his pioneering statistical breeding experiments?",
+      opts: [
+        "Charles Darwin",
+        "Gregor Johann Mendel",
+        "Jean-Baptiste Lamarck",
+        "James Watson"
+      ],
+      correct: 1,
+      exp: "Austrian monk Gregor Johann Mendel formulated the foundational laws of inheritance through garden pea experiments published in 1866."
+    },
+    {
+      q: "If a cross is made between a pure round seed plant (RR) and a wrinkled seed plant (rr), what will be the phenotype of the F1 generation?",
+      opts: [
+        "100% Wrinkled seeds",
+        "100% Round seeds",
+        "50% Round, 50% Wrinkled",
+        "25% Round, 75% Wrinkled"
+      ],
+      correct: 1,
+      exp: "Round (R) is dominant over wrinkled (r). The F1 genotype is Rr, which is 100% round in phenotype."
+    },
+    {
+      q: "What happens during gamete formation in a heterozygous individual (Tt) according to Mendel's Law of Segregation?",
+      opts: [
+        "The T and t alleles blend to form an intermediate gene",
+        "50% of the gametes receive allele 'T' and 50% receive allele 't' in pure, unblended condition",
+        "All gametes receive both T and t",
+        "The recessive allele is eliminated"
+      ],
+      correct: 1,
+      exp: "Alleles segregate cleanly during meiosis; each haploid gamete receives only one allele of the gene pair without blending."
+    },
+    {
+      q: "What is an autosome in human genetics?",
+      opts: [
+        "A chromosome that controls automobile driving",
+        "Any chromosome that is not a sex chromosome (chromosomes 1 through 22 in humans)",
+        "A defective mutated gene",
+        "The chromosome found only in bacteria"
+      ],
+      correct: 1,
+      exp: "Autosomes are non-sex chromosomes (22 pairs in humans) that carry genes for general somatic body traits."
+    },
+    {
+      q: "Can a person with blood group O have parents with blood groups A and B?",
+      opts: [
+        "No, it is biologically impossible",
+        "Yes, if both parents are heterozygous (Genotypes: IᴬIᴼ and IᴮIᴼ)",
+        "Only if the mother is homozygous A",
+        "Only through mutation"
+      ],
+      correct: 1,
+      exp: "If father is IᴬIᴼ and mother is IᴮIᴼ, there is a 25% chance of passing Iᴼ from each parent, yielding genotype IᴼIᴼ (blood group O)."
+    },
+    {
+      q: "Why do snails demonstrate that sex is not always genetically predetermined in all organisms?",
+      opts: [
+        "Snails have three sex chromosomes",
+        "Individual snails can change their sex during their lifetime based on environmental and social cues",
+        "Snails reproduce exclusively by budding",
+        "Snails lack DNA"
+      ],
+      correct: 1,
+      exp: "Snails are hermaphroditic and can change sex during their lifecycle, proving that sex is not rigidly fixed by genetics in every species."
+    },
+    {
+      q: "If a heterozygous tall pea plant (Tt) is crossed with a homozygous dwarf plant (tt), what percentage of the offspring will be dwarf?",
+      opts: [
+        "0%",
+        "25%",
+        "50%",
+        "75%"
+      ],
+      correct: 2,
+      exp: "Tt × tt cross yields 1 Tt (tall) : 1 tt (dwarf), resulting in exactly 50% dwarf offspring."
+    },
+    {
+      q: "Which cellular component carries genetic information from one generation to the next inside the nucleus?",
+      opts: [
+        "Mitochondrial matrix",
+        "DNA contained in chromosomes",
+        "Ribosomal RNA in cytoplasm",
+        "Centrosome"
+      ],
+      correct: 1,
+      exp: "Chromosomes containing Deoxyribonucleic Acid (DNA) carry the genetic instructions (genes) transmitted to offspring."
+    },
+    {
+      q: "Why is the theory of evolution by natural selection omitted from the current rationalized CBSE Class 10 Science syllabus?",
+      opts: [
+        "Because it was proven scientifically false",
+        "Because CBSE rationalized the syllabus to streamline core genetics principles (Heredity) for Class 10, deferring advanced evolutionary biology to Class 12",
+        "Because plants do not evolve",
+        "Because Mendel disagreed with Darwin"
+      ],
+      correct: 1,
+      exp: "CBSE rationalized the curriculum to focus Class 10 students deeply on Mendelian heredity and sex determination, moving speciation and evolutionary theories to senior secondary grades."
+    }
+  ];
+
+  let userAnswers = {};
+
+  function renderQuiz() {
+    const container = document.getElementById('quizApp');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((qItem, idx) => {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+
+      const qTitle = document.createElement('h3');
+      qTitle.className = 'quiz-question';
+      qTitle.textContent = `${idx + 1}. ${qItem.q}`;
+      card.appendChild(qTitle);
+
+      const optsDiv = document.createElement('div');
+      optsDiv.className = 'quiz-options';
+
+      qItem.opts.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+
+        if (userAnswers[idx] !== undefined) {
+          btn.disabled = true;
+          if (optIdx === qItem.correct) {
+            btn.classList.add('opt-correct');
+          } else if (userAnswers[idx] === optIdx) {
+            btn.classList.add('opt-wrong');
+          }
+        } else {
+          btn.addEventListener('click', () => {
+            userAnswers[idx] = optIdx;
+            const buttons = optsDiv.querySelectorAll('button');
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === qItem.correct) {
+                b.classList.add('opt-correct');
+              } else if (bIdx === optIdx) {
+                b.classList.add('opt-wrong');
+              }
+            });
+            const fb = document.createElement('div');
+            fb.className = 'quiz-feedback ' + (optIdx === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+            fb.innerHTML = (optIdx === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+            card.appendChild(fb);
+            updateScoreSummary();
+          });
+        }
+        optsDiv.appendChild(btn);
+      });
+
+      card.appendChild(optsDiv);
+
+      if (userAnswers[idx] !== undefined) {
+        const fb = document.createElement('div');
+        fb.className = 'quiz-feedback ' + (userAnswers[idx] === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+        fb.innerHTML = (userAnswers[idx] === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+        card.appendChild(fb);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--ink) !important;
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    border-color: var(--brand) !important;
+    color: var(--ink) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

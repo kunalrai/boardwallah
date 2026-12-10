@@ -1,0 +1,620 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: Lifelines Of National Economy"
+  description="Interactive CBSE Class 10 practice quiz for Lifelines Of National Economy."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/lifelines-of-national-economy/">Notes</a> / Quiz
+    </nav>
+<section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>CBSE Board Examination Quiz</h2>
+          <p class="lead" style="margin-bottom:0;">Test your understanding of Roadways, Seaports, Waterways, Pipelines, and International Trade.</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="quiz-footer-actions">
+        <button type="button" class="button" id="resetQuizBtn">Reset Quiz</button>
+        <span class="small" id="quizProgressText">0 of 20 answered</span>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "1. Why has roadway transport an edge over railway transport in India?",
+      options: [
+        "Roadways can negotiate higher gradients of slopes and can easily traverse mountains like the Himalayas",
+        "Road construction is 100 times more expensive than railway lines",
+        "Roads are prohibited from carrying passengers",
+        "Road vehicles run without any fuel"
+      ],
+      correct: 0,
+      explanation: "Roadways can climb steep slopes, negotiate dissected topography, provide door-to-door service, and require lower construction capital than railways."
+    },
+    {
+      q: "2. Which statutory authority in India is responsible for implementing and managing the Golden Quadrilateral Super Highways?",
+      options: [
+        "National Highways Authority of India (NHAI)",
+        "Central Public Works Department (CPWD)",
+        "Border Roads Organization (BRO)",
+        "State Public Works Department (PWD)"
+      ],
+      correct: 0,
+      explanation: "The Golden Quadrilateral Super Highway project is implemented and maintained by the National Highways Authority of India (NHAI)."
+    },
+    {
+      q: "3. What are the terminal endpoints of the East-West Corridor of the Golden Quadrilateral project?",
+      options: [
+        "Silchar in Assam to Porbandar in Gujarat",
+        "Srinagar to Kanyakumari",
+        "Delhi to Kolkata",
+        "Mumbai to Chennai"
+      ],
+      correct: 0,
+      explanation: "The East-West Corridor links Silchar (Assam) in the east to Porbandar (Gujarat) in the west."
+    },
+    {
+      q: "4. When was the Border Roads Organization (BRO) established and what is its strategic objective?",
+      options: [
+        "Established in 1960 for the construction and maintenance of roads of strategic importance in the northern and north-eastern border frontiers",
+        "Established in 1853 to operate Mumbai local trains",
+        "Established in 1991 to build airports in foreign countries",
+        "Established in 1947 to dig irrigation canals"
+      ],
+      correct: 0,
+      explanation: "BRO was formed in 1960 to develop and maintain vital border roads in high altitudes, accelerating economic growth and national security."
+    },
+    {
+      q: "5. What is the name and length of the highway tunnel built by BRO connecting Manali to Lahaul-Spiti valley year-round?",
+      options: [
+        "Atal Tunnel (9.02 km)",
+        "Jawahar Tunnel (2.85 km)",
+        "Zojila Tunnel (14.2 km)",
+        "Banihal Tunnel (5 km)"
+      ],
+      correct: 0,
+      explanation: "The 9.02-km Atal Tunnel, built under the Rohtang Pass by the BRO, is the world's longest highway tunnel above 10,000 feet."
+    },
+    {
+      q: "6. Between which two stations did the first train run in India in 1853 over a distance of 34 km?",
+      options: [
+        "Mumbai to Thane",
+        "Howrah to Hooghly",
+        "Delhi to Panipat",
+        "Chennai to Arakkonam"
+      ],
+      correct: 0,
+      explanation: "The Indian railway system commenced operations on 16 April 1853, covering 34 km between Bombay (Bori Bunder) and Thane."
+    },
+    {
+      q: "7. Why do the Northern Plains of India have the highest railway network density?",
+      options: [
+        "Level agricultural land, dense population, and rich industrial and agricultural resources",
+        "Because the government banned roads in the northern plains",
+        "Because snow never melts in the northern plains",
+        "Because trains are free of cost in the northern plains"
+      ],
+      correct: 0,
+      explanation: "Vast flat relief, high population density, and enormous farm/industrial produce create optimal conditions for a dense rail grid."
+    },
+    {
+      q: "8. What is the biggest advantage of pipeline transportation for oil and gas?",
+      options: [
+        "Initial laying cost is high, but subsequent running costs are minimal; rules out trans-shipment losses and transit delays",
+        "Pipelines can be carried in trucks",
+        "Pipelines require zero land acquisition",
+        "Pipelines generate their own crude oil"
+      ],
+      correct: 0,
+      explanation: "Pipelines provide reliable, continuous fuel transport straight into landlocked refineries, virtually eliminating transit delays and spillage."
+    },
+    {
+      q: "9. What is National Waterway No. 1 (NW-1)?",
+      options: [
+        "Ganga River between Prayagraj and Haldia (1620 km)",
+        "Brahmaputra River between Sadiya and Dhubri (891 km)",
+        "West Coast Canal in Kerala (205 km)",
+        "Godavari River stretch"
+      ],
+      correct: 0,
+      explanation: "NW-1 is India's longest inland waterway, stretching 1620 km along the Ganga from Prayagraj (Allahabad) to Haldia."
+    },
+    {
+      q: "10. What is National Waterway No. 2 (NW-2)?",
+      options: [
+        "The Brahmaputra River between Sadiya and Dhubri (891 km)",
+        "The Ganga River between Patna and Varanasi",
+        "The Narmada River in Gujarat",
+        "The Indus River in Punjab"
+      ],
+      correct: 0,
+      explanation: "NW-2 covers the navigable 891-km stretch of the Brahmaputra River between Sadiya and Dhubri in Assam."
+    },
+    {
+      q: "11. Which tidal port in Gujarat was developed soon after independence to ease the trade volume on Mumbai port and compensate for the loss of Karachi port?",
+      options: [
+        "Kandla (Deendayal Port)",
+        "Marmagao",
+        "Paradip",
+        "Tuticorin"
+      ],
+      correct: 0,
+      explanation: "Kandla (now Deendayal Port) in the Gulf of Kutch was developed after partition to replace the loss of Karachi port."
+    },
+    {
+      q: "12. Which port in Goa is the premier iron ore exporting port of India, accounting for about fifty percent of India's iron ore export?",
+      options: [
+        "Marmagao Port",
+        "Kandla Port",
+        "Paradip Port",
+        "Kochi Port"
+      ],
+      correct: 0,
+      explanation: "Marmagao Port in Goa handles roughly 50% of India's total iron ore shipments to foreign destinations."
+    },
+    {
+      q: "13. Which port on the eastern coast in Andhra Pradesh is renowned as the deepest landlocked and well-protected port?",
+      options: [
+        "Visakhapatnam",
+        "Chennai",
+        "Paradip",
+        "Kolkata"
+      ],
+      correct: 0,
+      explanation: "Visakhapatnam is India's deepest landlocked port, naturally protected by the Dolphin's Nose hill promontory."
+    },
+    {
+      q: "14. Which major port is an inland riverine port situated on the Hugli River that requires continuous dredging of tidal silt?",
+      options: [
+        "Kolkata (Syama Prasad Mookerjee Port)",
+        "Mumbai",
+        "New Mangalore",
+        "Cochin"
+      ],
+      correct: 0,
+      explanation: "Kolkata Port is a riverine tidal port located 128 km upstream from the sea, requiring continuous dredging to maintain ship drafts."
+    },
+    {
+      q: "15. Why is air travel considered indispensable in North-Eastern India?",
+      options: [
+        "Presence of dissected relief, dense forests, big rivers, and frequent floods make surface travel extremely slow and arduous",
+        "Air travel is free of cost for all citizens in the Northeast",
+        "The Northeast has zero rivers",
+        "Road construction is constitutionally banned in the Northeast"
+      ],
+      correct: 0,
+      explanation: "Dissected mountain ranges, impassable rivers, and landslide-prone topography make airways the most reliable transit in the North-East."
+    },
+    {
+      q: "16. Which public helicopter service provides air support to ONGC's offshore oil drilling operations and inaccessible areas in North-East India?",
+      options: [
+        "Pawanhans Helicopters Ltd.",
+        "Indian Air Force cargo only",
+        "Air India International",
+        "Vistara"
+      ],
+      correct: 0,
+      explanation: "Pawanhans Helicopters provides crucial transport to offshore oil rigs in Mumbai High and remote mountainous regions."
+    },
+    {
+      q: "17. What are the six specialized mail channels introduced in India for quick delivery of letters in large towns and cities?",
+      options: [
+        "Rajdhani Channel, Metro Channel, Green Channel, Business Channel, Bulk Mail Channel, and Periodical Channel",
+        "Red, Blue, Green, Yellow, Orange, and Violet channels",
+        "Expressway, Highway, Subway, Skyway, Seaway, and Airway channels",
+        "Twitter, Facebook, WhatsApp, Telegram, Instagram, and LinkedIn"
+      ],
+      correct: 0,
+      explanation: "To expedite postal sorting and transmission, India Post established six dedicated channels including Rajdhani, Metro, and Green channels."
+    },
+    {
+      q: "18. What is 'Balance of Trade' of a country defined as?",
+      options: [
+        "The difference between the value of exports and the value of imports of a country",
+        "The amount of cash inside the central bank vault",
+        "The total weight of shipping containers in ports",
+        "The count of foreign tourists visiting historical monuments"
+      ],
+      correct: 0,
+      explanation: "Balance of Trade is the net difference between the monetary value of a nation's exports and imports over a given period."
+    },
+    {
+      q: "19. When is the Balance of Trade said to be 'Favourable'?",
+      options: [
+        "When the value of exports exceeds the value of imports",
+        "When the value of imports exceeds the value of exports",
+        "When exports and imports are both exactly zero",
+        "When the country trades only with island nations"
+      ],
+      correct: 0,
+      explanation: "A favourable balance of trade occurs when export earnings exceed import expenditures, generating a positive trade surplus."
+    },
+    {
+      q: "20. Why is Tourism considered a vital trade in India?",
+      options: [
+        "It directly employs over 15 million people, earns valuable foreign exchange, and promotes national integration and traditional handicraft industries",
+        "It stops all agricultural production",
+        "It replaces the need for schools and hospitals",
+        "It eliminates all imports from foreign countries"
+      ],
+      correct: 0,
+      explanation: "Tourism acts as an invisible export, providing livelihood to millions, earning foreign currency, and supporting cultural heritage."
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((item, idx) => {
+      const qCard = document.createElement('div');
+      qCard.className = 'quiz-card';
+      qCard.id = `qCard_${idx}`;
+
+      const title = document.createElement('h3');
+      title.className = 'quiz-question';
+      title.textContent = item.q;
+      qCard.appendChild(title);
+
+      const optList = document.createElement('div');
+      optList.className = 'quiz-options';
+
+      item.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => handleSelectOption(idx, optIdx));
+        optList.appendChild(btn);
+      });
+      qCard.appendChild(optList);
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+      feedback.id = `feedback_${idx}`;
+      qCard.appendChild(feedback);
+
+      container.appendChild(qCard);
+    });
+  }
+
+  let userAnswers = {};
+
+  function handleSelectOption(qIdx, optIdx) {
+    if (userAnswers[qIdx] !== undefined) return;
+    userAnswers[qIdx] = optIdx;
+
+    const q = questions[qIdx];
+    const isCorrect = (optIdx === q.correct);
+    const card = document.getElementById(`qCard_${qIdx}`);
+    const btns = card.querySelectorAll('.quiz-opt-btn');
+    const fb = document.getElementById(`feedback_${qIdx}`);
+
+    btns.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) {
+        btn.classList.add('opt-correct');
+      } else if (i === optIdx) {
+        btn.classList.add('opt-wrong');
+      }
+    });
+
+    if (isCorrect) {
+      fb.className = 'quiz-feedback feedback-correct';
+      fb.innerHTML = `<strong>Correct!</strong> ${q.explanation}`;
+    } else {
+      fb.className = 'quiz-feedback feedback-wrong';
+      fb.innerHTML = `<strong>Incorrect.</strong> ${q.explanation}`;
+    }
+
+    updateScoreSummary();
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--text);
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--brand) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>

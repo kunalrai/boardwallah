@@ -1,0 +1,620 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Quiz: Hindi Kshitij Gadhya Khand"
+  description="Interactive CBSE Class 10 practice quiz for Hindi Kshitij Gadhya Khand."
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb">
+      <a href="/">Home</a> / <a href="/resources/">Resources</a> / <a href="/resources/hindi-kshitij-gadhya-khand/">Notes</a> / Quiz
+    </nav>
+<section class="section">
+      <div class="quiz-header">
+        <div>
+          <h2>सीबीएसई बोर्ड परीक्षा गद्य खंड अभ्यास (20 बहुविकल्पी प्रश्न)</h2>
+          <p class="lead" style="margin-bottom:0;">पाठ्यपुस्तक क्षितिज भाग-2 के सभी गद्य पाठों पर आधारित उच्च-स्तरीय वस्तुनिष्ठ प्रश्न।</p>
+        </div>
+        <div class="quiz-score-badge" id="quizScoreBadge">Score: 0 / 20</div>
+      </div>
+
+      <div class="quiz-container" id="quizContainer">
+        <!-- JS rendered -->
+      </div>
+
+      <div class="quiz-footer-actions">
+        <button type="button" class="button" id="resetQuizBtn">पुनः अभ्यास करें (Reset)</button>
+        <span class="small" id="quizProgressText">0 of 20 answered</span>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  const questions = [
+    {
+      q: "1. 'नेताजी का चश्मा' पाठ में मूर्ति की आँखों पर संगमरमर का चश्मा न होने का क्या कारण था?",
+      options: [
+        "कस्बे के लोगों के पास संगमरमर खरीदने के पैसे नहीं थे",
+        "मूर्तिकार मास्टर मोतीलाल कम समय और बजट की कमी के कारण चश्मा बनाना भूल गए थे या चश्मा टूट गया था",
+        "चोरों ने रात में चश्मा चुरा लिया था",
+        "नेताजी कभी चश्मा नहीं पहनते थे"
+      ],
+      correct: 1,
+      explanation: "कस्बे के स्कूल के ड्राइंग मास्टर मोतीलाल जी को बजट समाप्त होने के डर से महीने भर में काम पूरा करने का आदेश मिला था, जिससे वे संगमरमर का पारदर्शी चश्मा नहीं बना पाए।"
+    },
+    {
+      q: "2. हालदार साहब कैप्टन चश्मेवाले के प्रति श्रद्धा का भाव क्यों रखते थे?",
+      options: [
+        "क्योंकि कैप्टन सेना का रिटायर्ड फौजी था",
+        "क्योंकि कैप्टन के मन में देश के अमर शहीदों और नेताजी के प्रति सच्ची देशभक्ति और सम्मान का भाव था",
+        "क्योंकि कैप्टन हालदार साहब को मुफ्त चश्मा देता था",
+        "क्योंकि कैप्टन बहुत धनवान व्यक्ति था"
+      ],
+      correct: 1,
+      explanation: "कैप्टन एक अपंग और गरीब फेरीवाला था, फिर भी नेताजी की बिना चश्मे वाली मूर्ति उसे आहत करती थी और वह अपने सीमित साधनों से नेताजी का सम्मान करता था।"
+    },
+    {
+      q: "3. मूर्ति पर 'सरकंडे का चश्मा' लगा देखकर हालदार साहब भावुक क्यों हो उठे?",
+      options: [
+        "क्योंकि सरकंडे का चश्मा बहुत महँगा था",
+        "क्योंकि उन्हें विश्वास हो गया कि नई पीढ़ी (बच्चों) के हृदय में भी देश और देशभक्तों के प्रति श्रद्धा जीवित है",
+        "क्योंकि वह चश्मा उल्टा लगा हुआ था",
+        "क्योंकि किसी ने संगमरमर की मूर्ति को खंडित कर दिया था"
+      ],
+      correct: 1,
+      explanation: "बच्चों द्वारा हाथ से बना सरकंडे का चश्मा इस बात का प्रतीक था कि आने वाली पीढ़ी में भी देशभक्ति की अमर भावना अक्षुण्ण है।"
+    },
+    {
+      q: "4. 'बालगोबिन भगत' कबीर को 'साहब' क्यों मानते थे?",
+      options: [
+        "क्योंकि कबीर उनके गाँव के जमींदार थे",
+        "क्योंकि वे कबीर के आदर्शों, गीतों और आडंबरहीन जीवन दर्शन पर पूरी निष्ठा से चलते थे",
+        "क्योंकि कबीर ने उन्हें अपनी सारी जमीन दी थी",
+        "क्योंकि सरकारी नियमों में ऐसा लिखा था"
+      ],
+      correct: 1,
+      explanation: "भगत जी कबीरपंथी थे; वे कबीर के पदों को गाते, कभी झूठ नहीं बोलते, किसी की वस्तु बिना पूछे नहीं छूते और खेत की उपज पहले कबीर मठ में ले जाते थे।"
+    },
+    {
+      q: "5. बालगोबिन भगत ने अपने इकलौते बेटे की मृत्यु पर विलाप करने के स्थान पर उत्सव मनाने को क्यों कहा?",
+      options: [
+        "क्योंकि वे अपने बेटे से नफरत करते थे",
+        "क्योंकि उनका मानना था कि विरहिणी आत्मा अपने प्रियतम परमात्मा से मिलने चली गई है, जो आनंद का विषय है",
+        "क्योंकि वे पागल हो गए थे",
+        "क्योंकि उनके पास बहुत धन आ गया था"
+      ],
+      correct: 1,
+      explanation: "भगत जी की दृष्टि में मृत्यु कोई दुःखद अंत नहीं, बल्कि आत्मा का परमात्मा में परम मिलन था।"
+    },
+    {
+      q: "6. बालगोबिन भगत ने समाज की किस रूढ़िवादी परंपरा को तोड़कर क्रांतिकारी कदम उठाया?",
+      options: [
+        "बेटे के शव को पुत्रवधू से मुखाग्नि दिलवाई और उसका पुनर्विवाह कराने का आदेश दिया",
+        "खेती करना पूरी तरह बंद कर दिया",
+        "गाँव के सभी लोगों से बातचीत बंद कर दी",
+        "अपने घर को बेचकर शहर चले गए"
+      ],
+      correct: 0,
+      explanation: "उस दौर में स्त्रियों द्वारा चिता को अग्नि देना और विधवा विवाह वर्जित था; भगत जी ने इन दोनों रूढ़ियों को तोड़कर स्त्री-सम्मान की मिसाल पेश की।"
+    },
+    {
+      q: "7. 'लखनवी अंदाज़' पाठ में नवाब साहब ने खीरे की फांकों को खाने के बजाय खिड़की से बाहर क्यों फेंक दिया?",
+      options: [
+        "क्योंकि खीरे सड़े हुए और कड़वे थे",
+        "अपनी झूठी नवाबी नफासत, खानदानी रईसी और कृत्रिम श्रेष्ठता का दिखावा करने के लिए",
+        "क्योंकि ट्रेन में खीरा खाना मना था",
+        "क्योंकि लेखक ने उनसे खीरा छीनने का प्रयास किया था"
+      ],
+      correct: 1,
+      explanation: "नवाब साहब यह दिखाना चाहते थे कि रईस लोग खीरे जैसी साधारण वस्तु को खाते नहीं, केवल उसकी सुगंध से ही तृप्त हो जाते हैं।"
+    },
+    {
+      q: "8. लेखक यशपाल ने 'लखनवी अंदाज़' व्यंग्य रचना के माध्यम से किस वर्ग पर तीखा कटाक्ष किया है?",
+      options: [
+        "रेलवे कर्मचारियों पर",
+        "वास्तविकता से कटे हुए, दिखावे और आडंबर में जीने वाले पतनशील सामंती वर्ग पर",
+        "सब्जी बेचने वाले किसानों पर",
+        "विदेशी पर्यटकों पर"
+      ],
+      correct: 1,
+      explanation: "यह व्यंग्य सामंती नफासत और आधुनिक साहित्य में बिना यथार्थ व कथ्य के केवल शैली का ढोंग करने वालों पर चोट करता है।"
+    },
+    {
+      q: "9. 'मानवीय करुणा की दिव्य चमक' पाठ में लेखक ने किसे और क्यों 'मानवीय करुणा की दिव्य चमक' कहा है?",
+      options: [
+        "फादर कामिल बुल्के को, क्योंकि उनके हृदय में प्रत्येक परिचित के लिए असीम वात्सल्य और अपनत्व भरा था",
+        "अपने गाँव के प्रधान को",
+        "एक डॉक्टर को जिसने उनकी जान बचाई",
+        "महात्मा गांधी को"
+      ],
+      correct: 0,
+      explanation: "फादर कामिल बुल्के की नीली आँखों में करुणा का ऐसा प्रकाश था जो मिलने वाले प्रत्येक व्यक्ति को आत्मीयता से सराबोर कर देता था।"
+    },
+    {
+      q: "10. फादर कामिल बुल्के का हिंदी प्रेम किस रूप में प्रकट होता है?",
+      options: [
+        "उन्होंने हिंदी में शोध प्रबंध लिखा, 'रामकथा: उत्पत्ति और विकास' और प्रामाणिक अंग्रेजी-हिंदी शब्दकोश तैयार किया",
+        "उन्होंने केवल अंग्रेजी में भाषण दिए",
+        "वे हिंदी बोलने वालों से कभी नहीं मिलते थे",
+        "उन्होंने हिंदी सीखने से मना कर दिया था"
+      ],
+      correct: 0,
+      explanation: "विदेशी होकर भी फादर बुल्के ने इलाहाबाद विश्वविद्यालय से 'रामकथा: उत्पत्ति और विकास' पर ऐतिहासिक शोध किया और हिंदी को राष्ट्रभाषा बनाने की पुरजोर वकालत की।"
+    },
+    {
+      q: "11. 'एक कहानी यह भी' आत्मकथ्य में लेखिका मन्नू भंडारी के व्यक्तित्व पर सर्वाधिक प्रभाव किन दो व्यक्तियों का पड़ा?",
+      options: [
+        "उनकी माताजी और पड़ोस की सहेली का",
+        "उनके पिता (विरोधाभासी व्यक्तित्व) और उनकी हिंदी प्राध्यापिका शीला अग्रवाल का",
+        "उनके विद्यालय के प्रधानाचार्य और चपरासी का",
+        "केवल उनके बड़े भाई का"
+      ],
+      correct: 1,
+      explanation: "पिता के विद्रोही और अहंकारी संस्कारों ने अनजाने में उनके व्यक्तित्व को गढ़ा, जबकि शीला अग्रवाल ने उनके भीतर साहित्य और देश-प्रेम की अलख जगाई।"
+    },
+    {
+      q: "12. मन्नू भंडारी के पिता के स्वभाव की सबसे बड़ी कमजोरी क्या थी?",
+      options: [
+        "अत्यधिक क्रोध और सब पर शक करने की शक्की वृत्ति",
+        "बहुत अधिक धन खर्च करना",
+        "कभी किसी से बात न करना",
+        "हमेशा यात्रा करते रहना"
+      ],
+      correct: 0,
+      explanation: "आर्थिक आघातों और अपनों के धोखे के कारण लेखिका के पिता शक्की हो गए थे और हर किसी पर अविश्वास करते थे।"
+    },
+    {
+      q: "13. 'नौबतखाने में इबादत' पाठ में उस्ताद बिस्मिल्लाह खाँ के व्यक्तित्व का कौन-सा पक्ष सबसे प्रेरक है?",
+      options: [
+        "उनकी सादगी, गंगा-जमुनी साझी संस्कृति और ईश्वर से केवल 'सुर' की नेमत माँगना",
+        "उनका बहुत महँगे कपड़े पहनना",
+        "उनका विदेश में बस जाना",
+        "उनका राजनीति में भाग लेना"
+      ],
+      correct: 0,
+      explanation: "भारत रत्न मिलने पर भी खाँ साहब फटी तहमद में रहते थे और खुदा से धन-दौलत नहीं, बल्कि सच्चा और खरा सुर माँगते थे।"
+    },
+    {
+      q: "14. बिस्मिल्लाह खाँ काशी छोड़कर अन्यत्र क्यों नहीं जाना चाहते थे?",
+      options: [
+        "क्योंकि काशी में बाबा विश्वनाथ, बालाजी का मंदिर, माँ गंगा और उनकी शहनाई की साधना भूमि थी",
+        "क्योंकि उन्हें रेलगाड़ी में सफर करना पसंद नहीं था",
+        "क्योंकि उनके पास पासपोर्ट नहीं था",
+        "क्योंकि काशी की सरकार उन्हें वेतन देती थी"
+      ],
+      correct: 0,
+      explanation: "खाँ साहब कहते थे—'जहाँ बाबा विश्वनाथ और बालाजी का मंदिर न हो, गंगा मइया न हों, वहाँ हम जाकर क्या करेंगे?'"
+    },
+    {
+      q: "15. 'संस्कृति' पाठ के अनुसार 'संस्कृत व्यक्ति' किसे कहा जाता है?",
+      options: [
+        "जो केवल संस्कृत भाषा बोलता हो",
+        "जो अपनी बुद्धि और विवेक के बल पर किसी सर्वथा नए तथ्य का आविष्कार करता है",
+        "जो बहुत सारे महँगे कपड़े पहनता हो",
+        "जो केवल प्राचीन ग्रंथों को याद करता हो"
+      ],
+      correct: 1,
+      explanation: "लेखक के अनुसार, जिस व्यक्ति में अपनी बुद्धि और प्रेरणा से किसी नई चीज़ का आविष्कार करने की क्षमता होती है, वही सच्चा संस्कृत व्यक्ति है (जैसे न्यूटन)।"
+    },
+    {
+      q: "16. न्यूटन और आज के भौतिक विज्ञान के विद्यार्थी में 'संस्कृति' और 'सभ्यता' की दृष्टि से क्या अंतर है?",
+      options: [
+        "न्यूटन संस्कृत मानव था जिसने गुरुत्वाकर्षण खोजा, जबकि आज का विद्यार्थी सभ्य तो हो सकता है किंतु न्यूटन जितना संस्कृत नहीं",
+        "न्यूटन को कुछ नहीं आता था",
+        "आज का विद्यार्थी न्यूटन से अधिक संस्कृत है",
+        "दोनों में कोई अंतर नहीं है"
+      ],
+      correct: 0,
+      explanation: "न्यूटन ने मौलिक सिद्धांत खोजा अतः वह संस्कृत था; आज का विद्यार्थी पूर्वजों की खोजों को सीखकर अधिक सभ्य हो सकता है, पर मौलिक आविष्कारक (संस्कृत) नहीं।"
+    },
+    {
+      q: "17. 'असंस्कृति' से क्या अभिप्राय है?",
+      options: [
+        "जब मानव कल्याण की भावना समाप्त होकर विज्ञान और शक्ति का उपयोग विनाश के लिए किया जाने लगे",
+        "जब लोग किताबें पढ़ना बंद कर दें",
+        "जब लोग गाँव छोड़कर शहर चले जाएँ",
+        "जब लोग पारंपरिक संगीत न सुनें"
+      ],
+      correct: 0,
+      explanation: "जब संस्कृति से जनकल्याण और करुणा का तत्व अलग हो जाता है और मानव विनाशक साधन रचता है, तब वह असंस्कृति बन जाती है।"
+    },
+    {
+      q: "18. 'नेताजी का चश्मा' पाठ का मुख्य संदेश क्या है?",
+      options: [
+        "देशभक्ति का दिखावा बड़े-बड़े नारों से नहीं, बल्कि छोटे-छोटे कर्मों और शहीदों के प्रति सम्मान से प्रकट होता है",
+        "मूर्तियों को कभी चश्मा नहीं लगाना चाहिए",
+        "कस्बों में चौराहे नहीं होने चाहिए",
+        "दुकानदारों को केवल कपड़े बेचने चाहिए"
+      ],
+      correct: 0,
+      explanation: "यह पाठ सिखाता है कि हर नागरिक अपने सामर्थ्य अनुसार देश-निर्माण और शहीदों के प्रति सम्मान प्रकट करके सच्चा देशभक्त बन सकता है।"
+    },
+    {
+      q: "19. बालगोबिन भगत के संगीत को लेखक ने क्या संज्ञा दी है?",
+      options: [
+        "शोरगुल",
+        "जादू (जो सबको मदहोश कर देता था)",
+        "साधारण भजन",
+        "कठिन शास्त्रीय संगीत"
+      ],
+      correct: 1,
+      explanation: "लेखक भगत जी के गायन को 'जादू' कहते हैं, क्योंकि उनकी मधुर तान सुनकर हलवाहों के पैर ताल पर उठने लगते और रोपनी करने वालों की उँगलियाँ क्रम से चलने लगती थीं।"
+    },
+    {
+      q: "20. फादर कामिल बुल्के की मृत्यु किस बीमारी से हुई थी?",
+      options: [
+        "जहरीले फोड़े (जहरबाद/गैंग्रीन) से",
+        "मलेरिया से",
+        "हृदय घात से",
+        "तपेदिक (टीबी) से"
+      ],
+      correct: 0,
+      explanation: "फादर बुल्के की मृत्यु दिल्ली में 'जहरबाद' (गैंग्रीन) के असाध्य कष्ट को सहते हुए हुई थी।"
+    }
+  ];
+
+  function renderQuiz() {
+    const container = document.getElementById('quizContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    questions.forEach((item, idx) => {
+      const qCard = document.createElement('div');
+      qCard.className = 'quiz-card';
+      qCard.id = `qCard_${idx}`;
+
+      const title = document.createElement('h3');
+      title.className = 'quiz-question';
+      title.textContent = item.q;
+      qCard.appendChild(title);
+
+      const optList = document.createElement('div');
+      optList.className = 'quiz-options';
+
+      item.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.textContent = optText;
+        btn.addEventListener('click', () => handleSelectOption(idx, optIdx));
+        optList.appendChild(btn);
+      });
+      qCard.appendChild(optList);
+
+      const feedback = document.createElement('div');
+      feedback.className = 'quiz-feedback';
+      feedback.id = `feedback_${idx}`;
+      qCard.appendChild(feedback);
+
+      container.appendChild(qCard);
+    });
+  }
+
+  let userAnswers = {};
+
+  function handleSelectOption(qIdx, optIdx) {
+    if (userAnswers[qIdx] !== undefined) return;
+    userAnswers[qIdx] = optIdx;
+
+    const q = questions[qIdx];
+    const isCorrect = (optIdx === q.correct);
+    const card = document.getElementById(`qCard_${qIdx}`);
+    const btns = card.querySelectorAll('.quiz-opt-btn');
+    const fb = document.getElementById(`feedback_${qIdx}`);
+
+    btns.forEach((btn, i) => {
+      btn.disabled = true;
+      if (i === q.correct) {
+        btn.classList.add('opt-correct');
+      } else if (i === optIdx) {
+        btn.classList.add('opt-wrong');
+      }
+    });
+
+    if (isCorrect) {
+      fb.className = 'quiz-feedback feedback-correct';
+      fb.innerHTML = `<strong>शुद्ध उत्तर!</strong> ${q.explanation}`;
+    } else {
+      fb.className = 'quiz-feedback feedback-wrong';
+      fb.innerHTML = `<strong>अशुद्ध उत्तर।</strong> ${q.explanation}`;
+    }
+
+    updateScoreSummary();
+  }
+
+  function updateScoreSummary() {
+    let score = 0;
+    const answeredCount = Object.keys(userAnswers).length;
+    for (let qIdx in userAnswers) {
+      if (userAnswers[qIdx] === questions[qIdx].correct) {
+        score++;
+      }
+    }
+    const badge = document.getElementById('quizScoreBadge');
+    if (badge) badge.textContent = `Score: ${score} / ${questions.length}`;
+
+    const prog = document.getElementById('quizProgressText');
+    if (prog) prog.textContent = `${answeredCount} of ${questions.length} answered`;
+  }
+
+  function resetQuiz() {
+    userAnswers = {};
+    renderQuiz();
+    updateScoreSummary();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderQuiz();
+    const resetBtn = document.getElementById('resetQuizBtn');
+    if (resetBtn) resetBtn.addEventListener('click', resetQuiz);
+  });
+</script>
+
+<style>
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  nav.small {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+  }
+
+  nav.small a {
+    color: var(--brand);
+    text-decoration: none;
+  }
+
+  .resource-header {
+    margin-bottom: 2.5rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.5rem;
+  }
+
+  .lead {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section {
+    margin-bottom: 3.5rem;
+  }
+
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+
+  .formula {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--brand);
+    background: var(--paper);
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--brand);
+  }
+
+  .clean-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .clean-list li {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  /* ── Visual Cards ── */
+  .visual-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+  }
+
+  .visual-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+  }
+
+  .svg-container svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* ── Quiz Styles ── */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-score-badge {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 20px;
+  }
+
+  .quiz-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  :global(.quiz-card) {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+
+  :global(.quiz-question) {
+    font-size: 1.05rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  :global(.quiz-options) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  :global(.quiz-opt-btn) {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--line) !important;
+    background: #fff !important;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--text);
+  }
+
+  :global(.quiz-opt-btn:hover:not(:disabled)) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border-color: var(--brand) !important;
+  }
+
+  :global(.opt-correct) {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    color: #065f46 !important;
+    font-weight: 600;
+  }
+
+  :global(.opt-wrong) {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    color: #991b1b !important;
+    font-weight: 600;
+  }
+
+  .quiz-feedback {
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+
+  .feedback-correct {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  .feedback-wrong {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #ef4444;
+  }
+
+  .quiz-footer-actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── CTA Banner ── */
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--brand);
+    border-radius: var(--radius);
+    color: #fff;
+    text-align: center;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgb(255 255 255 / 85%);
+    max-width: 54ch;
+    margin-inline: auto;
+    margin-bottom: 1.25rem;
+  }
+
+  .cta-banner .button {
+    background: #fff;
+    color: var(--brand);
+    border-color: #fff;
+  }
+
+  .cta-banner .button:hover {
+    background: #e8f0f1;
+    color: var(--brand-dark);
+  }
+</style>
