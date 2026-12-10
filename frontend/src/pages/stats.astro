@@ -14,6 +14,17 @@ const { provider } = loadContent();
     <h1>Your Learning Stats</h1>
     <p class="lead">Track your XP, level, accuracy, and unlocked badges across all Class 10 quizzes.</p>
 
+    <section class="card" id="stats-loading">
+      <p class="muted">Checking your sign-in status...</p>
+    </section>
+
+    <section class="card" id="stats-signed-out" hidden>
+      <h2>Sign in to view your stats</h2>
+      <p class="muted">Sign in to track your XP, unlock achievements, and appear on the leaderboard.</p>
+      <a class="button primary" href="/login/">Sign in</a>
+    </section>
+
+    <div id="stats-content" hidden>
     <section class="card" style="margin-bottom:1.5rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
         <div>
@@ -60,11 +71,16 @@ const { provider } = loadContent();
       <p class="muted small" id="leaderboard-empty">Loading leaderboard...</p>
       <ol id="leaderboard-list" style="padding-left:1.25rem;margin:0;display:flex;flex-direction:column;gap:0.5rem;"></ol>
     </section>
+    </div>
   </div>
 </Layout>
 
 <script>
-  import { db, collection, query, orderBy, limit, getDocs } from "../lib/firebase";
+  import { auth, db, onAuthStateChanged, collection, query, orderBy, limit, getDocs } from "../lib/firebase";
+
+  const loadingEl = document.getElementById("stats-loading") as HTMLElement;
+  const signedOutEl = document.getElementById("stats-signed-out") as HTMLElement;
+  const contentEl = document.getElementById("stats-content") as HTMLElement;
 
   async function loadLeaderboard() {
     const emptyEl = document.getElementById("leaderboard-empty");
@@ -80,10 +96,11 @@ const { provider } = loadContent();
         .map((d) => d.data() as { displayName?: string; xp?: number; quizzesCount?: number })
         .filter((r) => typeof r.xp === "number" && r.xp > 0);
       if (rows.length === 0) {
-        emptyEl.textContent = "No scores on the leaderboard yet. Sign in and complete a quiz to claim #1!";
+        emptyEl.textContent = "No scores on the leaderboard yet. Complete a quiz to claim #1!";
         return;
       }
       emptyEl.hidden = true;
+      listEl.innerHTML = "";
       rows.forEach((r) => {
         const li = document.createElement("li");
         const level = Math.floor((r.xp ?? 0) / 100) + 1;
@@ -91,11 +108,26 @@ const { provider } = loadContent();
         listEl.appendChild(li);
       });
     } catch {
-      emptyEl.textContent = "Sign in to view the leaderboard.";
+      emptyEl.textContent = "Could not load leaderboard.";
     }
   }
 
-  void loadLeaderboard();
+  if (!auth) {
+    loadingEl.hidden = true;
+    signedOutEl.hidden = false;
+  } else {
+    onAuthStateChanged(auth, (user) => {
+      loadingEl.hidden = true;
+      if (!user) {
+        contentEl.hidden = true;
+        signedOutEl.hidden = false;
+        return;
+      }
+      signedOutEl.hidden = true;
+      contentEl.hidden = false;
+      void loadLeaderboard();
+    });
+  }
 </script>
 
 <script is:inline>
