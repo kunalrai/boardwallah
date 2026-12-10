@@ -504,5 +504,27 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
         margin-bottom: 0.75rem;
       }
     </style>
+
+    <script>
+      import { auth, onAuthStateChanged } from "../lib/firebase";
+
+      if (auth) {
+        onAuthStateChanged(auth, (user) => {
+          const authLinks = document.querySelectorAll<HTMLAnchorElement>(
+            'header a[href="/login/"], header a[href="/profile/"], .mobile-drawer a[href="/login/"], .mobile-drawer a[href="/profile/"]'
+          );
+          authLinks.forEach((link) => {
+            if (user) {
+              const firstName = user.displayName ? user.displayName.split(" ")[0] : "Profile";
+              link.href = "/profile/";
+              link.textContent = firstName;
+            } else {
+              link.href = "/login/";
+              link.textContent = "Sign in";
+            }
+          });
+        });
+      }
+    </script>
   </body>
 </html>
