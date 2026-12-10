@@ -2295,4 +2295,37 @@ const homeSchema = {
     .rotate-y-180 { transform: rotateY(180deg); }
     .is-flipped .preserve-3d { transform: rotateY(180deg); }
   </style>
+
+  <script>
+    import { auth, onAuthStateChanged } from "../lib/firebase";
+
+    if (auth) {
+      const cardEl = document.getElementById("portal-profile-card");
+      const nameEl = document.getElementById("portal-user-name");
+      const statusEl = document.getElementById("portal-user-status");
+      let isSignedIn = false;
+
+      onAuthStateChanged(auth, (user) => {
+        isSignedIn = Boolean(user);
+        if (user) {
+          if (nameEl) nameEl.textContent = user.displayName || user.email || "Student";
+          if (statusEl) statusEl.textContent = user.email || "Signed in";
+          if (cardEl) cardEl.setAttribute("title", "View Profile");
+        } else {
+          if (nameEl) nameEl.textContent = "Sign in";
+          if (statusEl) statusEl.textContent = "Student Account";
+          if (cardEl) cardEl.setAttribute("title", "Sign in with Google or Email");
+        }
+      });
+
+      cardEl?.addEventListener(
+        "click",
+        (e) => {
+          e.stopImmediatePropagation();
+          window.location.href = isSignedIn ? "/profile/" : "/login/";
+        },
+        true
+      );
+    }
+  </script>
 </Layout>
