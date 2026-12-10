@@ -1,0 +1,135 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { loadContent } from "../lib/content";
+
+const { provider } = loadContent();
+---
+
+<Layout
+  title={`Your Stats & Achievements | ${provider.name}`}
+  description={`Track your CBSE Class 10 quiz XP, level, accuracy, badges, and chapter mastery on ${provider.name}.`}
+>
+  <div class="wrap">
+    <nav class="small" aria-label="Breadcrumb"><a href="/">Home</a> / Stats</nav>
+    <h1>Your Learning Stats</h1>
+    <p class="lead">Track your XP, level, accuracy, and unlocked badges across all Class 10 quizzes.</p>
+
+    <section class="card" style="margin-bottom:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <span class="eyebrow" id="level-badge">Level 1 · Beginner</span>
+          <h2 id="xp-total" style="margin:0.25rem 0 0;">0 XP</h2>
+          <p class="muted small" id="xp-next" style="margin:0.25rem 0 0;">100 XP to Level 2</p>
+        </div>
+        <a class="button primary" href="/resources/practice-arena/">Take a Quiz &rarr;</a>
+      </div>
+      <div style="margin-top:1rem;background:var(--line);border-radius:999px;height:10px;overflow:hidden;">
+        <div id="xp-bar" style="height:100%;width:0%;background:var(--brand);transition:width 0.3s;"></div>
+      </div>
+    </section>
+
+    <div class="grid two" style="margin-bottom:1.5rem;">
+      <section class="card">
+        <h2>Overview</h2>
+        <dl class="summary">
+          <dt>Quizzes Attempted</dt>
+          <dd id="stat-quizzes">0</dd>
+          <dt>Questions Answered</dt>
+          <dd id="stat-questions">0</dd>
+          <dt>Average Accuracy</dt>
+          <dd id="stat-accuracy">0%</dd>
+          <dt>Best Score</dt>
+          <dd id="stat-best">—</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Achievements</h2>
+        <div id="badges-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.75rem;"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Chapter Breakdown</h2>
+      <p class="muted small" id="chapters-empty">You haven't completed any quizzes yet. Pick a subject in <a href="/resources/">Resources</a> to start!</p>
+      <ul class="booking-list" id="chapters-list"></ul>
+    </section>
+  </div>
+</Layout>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEY = 'boardwallah_quiz_progress';
+    let data = {};
+    try {
+      data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch {
+      data = {};
+    }
+
+    const entries = Object.entries(data).filter(([, v]) => v && typeof v.score === 'number' && typeof v.total === 'number');
+    const quizzesCount = entries.length;
+    let totalScore = 0;
+    let totalQuestions = 0;
+    let bestPct = 0;
+    let hasPerfect = false;
+    let has80 = false;
+
+    entries.forEach(([, v]) => {
+      totalScore += v.score;
+      totalQuestions += v.total;
+      const pct = v.total > 0 ? Math.round((v.score / v.total) * 100) : 0;
+      if (pct > bestPct) bestPct = pct;
+      if (pct === 100) hasPerfect = true;
+      if (pct >= 80) has80 = true;
+    });
+
+    const avgAccuracy = totalQuestions > 0 ? Math.round((totalScore / totalQuestions) * 100) : 0;
+    const xp = totalScore * 10 + quizzesCount * 50;
+    const level = Math.floor(xp / 100) + 1;
+    const levelTitles = ['Beginner', 'Explorer', 'Scholar', 'Achiever', 'Master', 'Board Topper'];
+    const levelTitle = levelTitles[Math.min(level - 1, levelTitles.length - 1)];
+    const xpInLevel = xp % 100;
+
+    document.getElementById('level-badge').textContent = `Level ${level} · ${levelTitle}`;
+    document.getElementById('xp-total').textContent = `${xp} XP`;
+    document.getElementById('xp-next').textContent = `${100 - xpInLevel} XP to Level ${level + 1}`;
+    document.getElementById('xp-bar').style.width = `${xpInLevel}%`;
+
+    document.getElementById('stat-quizzes').textContent = String(quizzesCount);
+    document.getElementById('stat-questions').textContent = String(totalQuestions);
+    document.getElementById('stat-accuracy').textContent = `${avgAccuracy}%`;
+    document.getElementById('stat-best').textContent = quizzesCount > 0 ? `${bestPct}%` : '—';
+
+    const badges = [
+      { icon: '🎯', name: 'First Quiz', unlocked: quizzesCount >= 1 },
+      { icon: '🔥', name: '5 Quizzes', unlocked: quizzesCount >= 5 },
+      { icon: '🏆', name: '10 Quizzes', unlocked: quizzesCount >= 10 },
+      { icon: '⚡', name: '80%+ Accuracy', unlocked: has80 },
+      { icon: '💯', name: 'Perfect 100%', unlocked: hasPerfect },
+      { icon: '🎓', name: '500 XP Scholar', unlocked: xp >= 500 },
+    ];
+
+    const badgesGrid = document.getElementById('badges-grid');
+    badges.forEach((b) => {
+      const div = document.createElement('div');
+      div.style.cssText = `padding:0.75rem;border-radius:var(--radius);border:1px solid var(--line);text-align:center;opacity:${b.unlocked ? '1' : '0.4'};background:${b.unlocked ? '#ecfdf5' : '#fff'};`;
+      div.innerHTML = `<div style="font-size:1.5rem;">${b.icon}</div><div class="small" style="font-weight:600;margin-top:0.25rem;">${b.name}</div>`;
+      badgesGrid.appendChild(div);
+    });
+
+    const chaptersEmpty = document.getElementById('chapters-empty');
+    const chaptersList = document.getElementById('chapters-list');
+    if (entries.length > 0) {
+      chaptersEmpty.hidden = true;
+      entries.sort((a, b) => (b[1].updatedAt || 0) - (a[1].updatedAt || 0));
+      entries.forEach(([slug, v]) => {
+        const pct = v.total > 0 ? Math.round((v.score / v.total) * 100) : 0;
+        const li = document.createElement('li');
+        const title = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+        li.innerHTML = `<strong>${title}</strong> — ${v.score} / ${v.total} (${pct}%) <a href="/resources/${slug}/quiz/" class="small" style="margin-left:0.5rem;">Retake &rarr;</a>`;
+        chaptersList.appendChild(li);
+      });
+    }
+  });
+</script>
