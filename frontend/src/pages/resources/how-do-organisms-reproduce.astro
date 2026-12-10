@@ -504,7 +504,19 @@ const { provider } = loadContent();
         } else {
           btn.addEventListener('click', () => {
             userAnswers[idx] = optIdx;
-            renderQuiz();
+            const buttons = optsDiv.querySelectorAll('button');
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === qItem.correct) {
+                b.classList.add('opt-correct');
+              } else if (bIdx === optIdx) {
+                b.classList.add('opt-wrong');
+              }
+            });
+            const fb = document.createElement('div');
+            fb.className = 'quiz-feedback ' + (optIdx === qItem.correct ? 'feedback-correct' : 'feedback-wrong');
+            fb.innerHTML = (optIdx === qItem.correct ? '<strong>✓ Correct!</strong> ' : '<strong>✗ Incorrect.</strong> ') + qItem.exp;
+            card.appendChild(fb);
             updateScoreSummary();
           });
         }
