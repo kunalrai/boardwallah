@@ -27,6 +27,7 @@ const {
   htmlClass = "",
 } = Astro.props;
 const ogImage = image || "/icons/og-banner.png";
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
 const ogImageAlt = imageAlt || `${title} - CBSE Class 10 AI Socratic Doubt Tutor`;
 const path = Astro.url.pathname;
 const isApp = isAppLayout ?? (path.startsWith("/chat") || path.startsWith("/portal"));
@@ -93,6 +94,12 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <Analytics />
     <SpeedInsights />
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PPR84XPT"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <script is:inline>
       // Clean up any stale or legacy service worker caches
       if ('caches' in window) {

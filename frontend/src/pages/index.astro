@@ -100,6 +100,10 @@ const subjects = [
         <div style="font-size:2rem;font-weight:800;color:var(--brand);">24/7</div>
         <div class="muted small">AI Doubt Solver</div>
       </div>
+      <div>
+        <div id="unique-visitors-count" style="font-size:2rem;font-weight:800;color:var(--brand);">--</div>
+        <div class="muted small">Unique Visitors</div>
+      </div>
     </section>
 
     <!-- Board Exam Countdown & Question of the Day -->
@@ -260,5 +264,31 @@ const subjects = [
         }
       })
       .catch(() => {});
+
+    // Unique Visitors Counter
+    const visitorsEl = document.getElementById('unique-visitors-count');
+    if (visitorsEl) {
+      const storageKey = 'bw_unique_visited_v1';
+      let isNewVisitor = true;
+      try {
+        isNewVisitor = !localStorage.getItem(storageKey);
+      } catch {}
+      const endpoint = isNewVisitor
+        ? 'https://api.counterapi.dev/v1/boardwallah-space/unique-visitors/up'
+        : 'https://api.counterapi.dev/v1/boardwallah-space/unique-visitors/';
+      fetch(endpoint)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && typeof data.count === 'number') {
+            visitorsEl.textContent = data.count.toLocaleString();
+            if (isNewVisitor) {
+              try {
+                localStorage.setItem(storageKey, '1');
+              } catch {}
+            }
+          }
+        })
+        .catch(() => {});
+    }
   });
 </script>
