@@ -186,14 +186,55 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
           </button>
           <nav class="desktop-nav" aria-label="Main navigation">
             <ul class="nav-list">
-              <li><a href="/class-10/maths/" aria-current={isActive("/class-10/maths/") ? "page" : undefined}>Maths</a></li>
-              <li><a href="/class-10/science/physics/" aria-current={isActive("/class-10/science/physics/") ? "page" : undefined}>Physics</a></li>
-              <li><a href="/class-10/science/chemistry/" aria-current={isActive("/class-10/science/chemistry/") ? "page" : undefined}>Chemistry</a></li>
-              <li><a href="/class-10/science/biology/" aria-current={isActive("/class-10/science/biology/") ? "page" : undefined}>Biology</a></li>
-              <li><a href="/resources/practice-arena/" aria-current={isActive("/resources/practice-arena/") ? "page" : undefined}>Quiz</a></li>
-              <li><a href="/resources/" aria-current={isActive("/resources/") ? "page" : undefined}>Resources</a></li>
-              <li><a href="/plans/" aria-current={isActive("/plans/") ? "page" : undefined}>Plans</a></li>
-              <li><a href="/login/" aria-current={isActive("/login/") ? "page" : undefined}>Sign in</a></li>
+              <li class="nav-group">
+                <button type="button" class="nav-group-btn" aria-haspopup="true">Maths ▾</button>
+                <ul class="nav-dropdown">
+                  <li><a href="/class-10/maths/">All Maths Chapters</a></li>
+                  <li><a href="/class-10/maths/real-numbers/">Real Numbers</a></li>
+                  <li><a href="/class-10/maths/polynomials/">Polynomials</a></li>
+                  <li><a href="/class-10/maths/quadratic-equations/">Quadratic Equations</a></li>
+                  <li><a href="/class-10/maths/trigonometry/">Trigonometry</a></li>
+                </ul>
+              </li>
+              <li class="nav-group">
+                <button type="button" class="nav-group-btn" aria-haspopup="true">Science ▾</button>
+                <ul class="nav-dropdown">
+                  <li><a href="/class-10/science/physics/">Physics</a></li>
+                  <li><a href="/class-10/science/chemistry/">Chemistry</a></li>
+                  <li><a href="/class-10/science/biology/">Biology</a></li>
+                  <li><a href="/class-10/science/physics/electricity/">Electricity</a></li>
+                </ul>
+              </li>
+              <li class="nav-group">
+                <button type="button" class="nav-group-btn" aria-haspopup="true">SST ▾</button>
+                <ul class="nav-dropdown">
+                  <li><a href="/class-10/sst/history/nationalism-india/">History</a></li>
+                  <li><a href="/class-10/sst/geography/resources-development/">Geography</a></li>
+                  <li><a href="/class-10/sst/civics/power-sharing/">Civics</a></li>
+                  <li><a href="/resources/sectors-of-the-indian-economy/">Economics</a></li>
+                </ul>
+              </li>
+              <li class="nav-group">
+                <button type="button" class="nav-group-btn" aria-haspopup="true">Practice ▾</button>
+                <ul class="nav-dropdown">
+                  <li><a href="/resources/practice-arena/">Quiz Arena</a></li>
+                  <li><a href="/resources/">All Resources</a></li>
+                  <li><a href="/resources/sample-papers/">Sample Papers</a></li>
+                  <li><a href="/portal/">Study Portal</a></li>
+                </ul>
+              </li>
+              <li class="nav-group">
+                <button type="button" class="nav-group-btn" aria-haspopup="true">Tuitions ▾</button>
+                <ul class="nav-dropdown">
+                  <li><a href="/plans/">Plans</a></li>
+                  <li><a href={calBookingUrl} target="_blank" rel="noopener noreferrer">Book a trial</a></li>
+                  <li><a href="/enquiry/">Enquiry</a></li>
+                  <li><a href="/booking/">Manage booking</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="/login/" aria-current={isActive("/login/") ? "page" : undefined}>Sign in</a>
+              </li>
             </ul>
           </nav>
         </div>
@@ -514,17 +555,19 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
         position: relative;
       }
       .nav-group-btn {
-        background: none;
+        background: transparent;
         border: none;
+        box-shadow: none;
         font: inherit;
         color: inherit;
         cursor: pointer;
-        padding: 0.45rem 0.7rem;
-        border-radius: var(--radius);
+        padding: 0.45rem 0.65rem;
+        border-radius: 0;
         font-weight: 600;
       }
       .nav-group-btn:hover {
-        background: var(--paper);
+        background: transparent;
+        color: var(--brand);
       }
       .nav-dropdown {
         display: none;
