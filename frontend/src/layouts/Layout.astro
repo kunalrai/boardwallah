@@ -365,6 +365,19 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     )}
     <main id="main" class={isApp ? "app-main" : undefined}>
       <slot />
+      {isChapterOrQuiz && (
+        <nav class="internal-links-strip" aria-label="Explore more Class 10 resources" style="max-width:1100px;margin:2rem auto 0;padding:1.25rem;border-top:1px solid var(--border, #e5e7eb);display:flex;flex-wrap:wrap;gap:0.65rem 1.1rem;align-items:center;font-size:0.92rem;">
+          <strong style="margin-right:0.25rem;">Continue Learning:</strong>
+          <a href="/resources/practice-arena/">Practice Quiz Arena</a>
+          <a href="/subjects/">All Subjects</a>
+          <a href="/class-10/maths/">Maths</a>
+          <a href="/class-10/science/physics/">Physics</a>
+          <a href="/class-10/science/chemistry/">Chemistry</a>
+          <a href="/class-10/science/biology/">Biology</a>
+          <a href="/resources/">All Resources</a>
+          <a href="/plans/">Book Free Trial</a>
+        </nav>
+      )}
     </main>
     {!isApp && (
       <footer class="site-footer">
