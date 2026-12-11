@@ -32,6 +32,43 @@ const ogImageAlt = imageAlt || `${title} - CBSE Class 10 AI Socratic Doubt Tutor
 const path = Astro.url.pathname;
 const isApp = isAppLayout ?? (path.startsWith("/chat") || path.startsWith("/portal"));
 const canonical = absoluteUrl(path);
+const isChapterOrQuiz = path.startsWith("/class-10/") || path.startsWith("/resources/");
+const hasFaqSchema = Array.isArray(schema)
+  ? schema.some((s) => s?.["@type"] === "FAQPage")
+  : schema?.["@type"] === "FAQPage";
+const topicTitle = title.split("|")[0].trim();
+const faqSchema = isChapterOrQuiz && !hasFaqSchema
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: `Is ${topicTitle} aligned with the latest CBSE Class 10 NCERT syllabus?`,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: `Yes, ${topicTitle} on Boardwallah is structured around the latest CBSE Class 10 NCERT curriculum, covering key concepts, formulas, and board-exam patterns.`,
+          },
+        },
+        {
+          "@type": "Question",
+          name: `Can I practice MCQs and board-exam questions for ${topicTitle}?`,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: `Yes, you can practice chapter-wise MCQs, previous-year style questions, and instant feedback in the Boardwallah Practice Arena and quiz pages.`,
+          },
+        },
+        {
+          "@type": "Question",
+          name: `How do I get help if I have doubts in ${topicTitle}?`,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: `You can use the 24/7 AI Doubt Solver on Boardwallah or book a free 1-on-1 trial tuition class with ${provider.tutor_name}.`,
+          },
+        },
+      ],
+    }
+  : null;
 const links: { href: string; label: string; external?: boolean }[] = [
   { href: "/", label: "Ask Boardwallah" },
   { href: "/portal/", label: "Study Portal" },
@@ -81,6 +118,9 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <title>{title}</title>
     {schema && (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    )}
+    {faqSchema && (
+      <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
     )}
     <!-- Preconnect to CDNs to eliminate connection latency -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
