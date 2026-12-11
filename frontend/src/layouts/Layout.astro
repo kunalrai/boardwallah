@@ -230,31 +230,64 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
           <nav class="desktop-nav" aria-label="Main navigation">
             <ul class="nav-list">
               <li class="nav-group">
-                <button type="button" class="nav-group-btn" aria-haspopup="true">Maths ▾</button>
+                <button type="button" class="nav-group-btn" aria-haspopup="true">Subjects ▾</button>
                 <ul class="nav-dropdown">
-                  <li><a href="/class-10/maths/">All Maths Chapters</a></li>
-                  <li><a href="/class-10/maths/real-numbers/">Real Numbers</a></li>
-                  <li><a href="/class-10/maths/polynomials/">Polynomials</a></li>
-                  <li><a href="/class-10/maths/quadratic-equations/">Quadratic Equations</a></li>
-                  <li><a href="/class-10/maths/trigonometry/">Trigonometry</a></li>
-                </ul>
-              </li>
-              <li class="nav-group">
-                <button type="button" class="nav-group-btn" aria-haspopup="true">Science ▾</button>
-                <ul class="nav-dropdown">
-                  <li><a href="/class-10/science/physics/">Physics</a></li>
-                  <li><a href="/class-10/science/chemistry/">Chemistry</a></li>
-                  <li><a href="/class-10/science/biology/">Biology</a></li>
-                  <li><a href="/class-10/science/physics/electricity/">Electricity</a></li>
-                </ul>
-              </li>
-              <li class="nav-group">
-                <button type="button" class="nav-group-btn" aria-haspopup="true">SST ▾</button>
-                <ul class="nav-dropdown">
-                  <li><a href="/class-10/sst/history/nationalism-india/">History</a></li>
-                  <li><a href="/class-10/sst/geography/resources-development/">Geography</a></li>
-                  <li><a href="/class-10/sst/civics/power-sharing/">Civics</a></li>
-                  <li><a href="/resources/sectors-of-the-indian-economy/">Economics</a></li>
+                  <li class="nav-sub">
+                    <a href="/class-10/maths/">Maths ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/class-10/maths/">All Maths Chapters</a></li>
+                      <li><a href="/class-10/maths/real-numbers/">Real Numbers</a></li>
+                      <li><a href="/class-10/maths/polynomials/">Polynomials</a></li>
+                      <li><a href="/class-10/maths/quadratic-equations/">Quadratic Equations</a></li>
+                      <li><a href="/class-10/maths/trigonometry/">Trigonometry</a></li>
+                    </ul>
+                  </li>
+                  <li class="nav-sub">
+                    <a href="/class-10/science/physics/">Physics ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/class-10/science/physics/">All Physics</a></li>
+                      <li><a href="/class-10/science/physics/concave-mirror/">Concave Mirror</a></li>
+                      <li><a href="/class-10/science/physics/convex-lens/">Convex Lens</a></li>
+                      <li><a href="/class-10/science/physics/electricity/">Electricity</a></li>
+                      <li><a href="/class-10/science/physics/magnetism/">Magnetism</a></li>
+                    </ul>
+                  </li>
+                  <li class="nav-sub">
+                    <a href="/class-10/science/chemistry/">Chemistry ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/class-10/science/chemistry/">All Chemistry</a></li>
+                      <li><a href="/class-10/science/chemistry/chemical-reactions/">Chemical Reactions</a></li>
+                      <li><a href="/class-10/science/chemistry/acids-bases-salts/">Acids, Bases &amp; Salts</a></li>
+                      <li><a href="/class-10/science/chemistry/carbon-compounds/">Carbon Compounds</a></li>
+                    </ul>
+                  </li>
+                  <li class="nav-sub">
+                    <a href="/class-10/science/biology/">Biology ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/class-10/science/biology/">All Biology</a></li>
+                      <li><a href="/class-10/science/biology/life-processes/">Life Processes</a></li>
+                      <li><a href="/class-10/science/biology/control-and-coordination/">Control &amp; Coordination</a></li>
+                      <li><a href="/class-10/science/biology/heredity/">Heredity</a></li>
+                    </ul>
+                  </li>
+                  <li class="nav-sub">
+                    <a href="/class-10/sst/history/nationalism-india/">SST ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/class-10/sst/history/nationalism-india/">Nationalism in India</a></li>
+                      <li><a href="/class-10/sst/geography/resources-development/">Resources &amp; Development</a></li>
+                      <li><a href="/class-10/sst/civics/power-sharing/">Power Sharing</a></li>
+                      <li><a href="/resources/sectors-of-the-indian-economy/">Sectors of Indian Economy</a></li>
+                    </ul>
+                  </li>
+                  <li class="nav-sub">
+                    <a href="/resources/english-first-flight-prose/">English ▸</a>
+                    <ul class="nav-sub-dropdown">
+                      <li><a href="/resources/english-first-flight-prose/">First Flight Prose</a></li>
+                      <li><a href="/resources/english-first-flight-poetry/">First Flight Poetry</a></li>
+                      <li><a href="/resources/english-footprints-without-feet/">Footprints Without Feet</a></li>
+                      <li><a href="/resources/english-grammar-and-writing/">Grammar &amp; Writing</a></li>
+                    </ul>
+                  </li>
                 </ul>
               </li>
               <li class="nav-group">
@@ -632,6 +665,28 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
         left: 0;
         min-width: 190px;
         background: #fff;
+      }
+      .nav-sub {
+        position: relative;
+      }
+      .nav-sub-dropdown {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 100%;
+        min-width: 210px;
+        background: #fff;
+        border: 1px solid var(--border, #e5e7eb);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        list-style: none;
+        margin: 0;
+        padding: 0.35rem 0;
+        z-index: 60;
+      }
+      .nav-sub:hover > .nav-sub-dropdown,
+      .nav-sub:focus-within > .nav-sub-dropdown {
+        display: block;
+      }
         border: 1px solid var(--line);
         border-radius: var(--radius);
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
