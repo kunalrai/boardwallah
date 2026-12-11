@@ -37,6 +37,9 @@ const hasFaqSchema = Array.isArray(schema)
   ? schema.some((s) => s?.["@type"] === "FAQPage")
   : schema?.["@type"] === "FAQPage";
 const topicTitle = title.split("|")[0].trim();
+const seoTitle = isChapterOrQuiz && !/class\s*10/i.test(title)
+  ? `CBSE Class 10 ${topicTitle} | Boardwallah`
+  : title;
 const faqSchema = isChapterOrQuiz && !hasFaqSchema
   ? {
       "@context": "https://schema.org",
@@ -115,7 +118,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteUrl(ogImage)} />
-    <title>{title}</title>
+    <title>{seoTitle}</title>
     {schema && (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
     )}
