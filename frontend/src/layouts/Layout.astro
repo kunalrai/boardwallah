@@ -688,7 +688,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
         display: block;
       }
         border: 1px solid var(--line);
-        border-radius: var(--radius);
+        border-radius: 0;
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
         padding: 0.4rem;
         list-style: none;
@@ -704,7 +704,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
       .nav-dropdown a {
         display: block;
         padding: 0.45rem 0.75rem;
-        border-radius: 6px;
+        border-radius: 0;
         text-decoration: none;
         color: var(--ink);
         font-size: 0.92rem;
