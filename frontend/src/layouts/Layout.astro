@@ -95,10 +95,12 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <Analytics />
     <SpeedInsights />
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PPR84XPT"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-BVVDSXMG1L"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      gtag('config', 'G-BVVDSXMG1L');
     </script>
     <script is:inline>
       // Clean up any stale or legacy service worker caches
