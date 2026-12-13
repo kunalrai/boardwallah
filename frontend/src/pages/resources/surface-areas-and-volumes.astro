@@ -27,6 +27,63 @@ const { provider } = loadContent();
     <section class="section">
       <h2>Key Formulas &amp; 3D Solid Mensuration</h2>
 
+      <div class="card" style="margin-bottom:1.25rem;overflow-x:auto;">
+        <h3 style="margin-top:0;">📋 Quick Formula Table (CSA, TSA &amp; Volume)</h3>
+        <table style="width:100%;border-collapse:collapse;font-size:0.92rem;text-align:left;">
+          <thead>
+            <tr style="border-bottom:2px solid var(--border,#e5e7eb);">
+              <th style="padding:0.5rem;">Shape</th>
+              <th style="padding:0.5rem;">CSA / LSA</th>
+              <th style="padding:0.5rem;">TSA</th>
+              <th style="padding:0.5rem;">Volume</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border,#e5e7eb);">
+              <td style="padding:0.5rem;font-weight:600;">Cube (side <em>a</em>)</td>
+              <td style="padding:0.5rem;"><code>4a²</code></td>
+              <td style="padding:0.5rem;"><code>6a²</code></td>
+              <td style="padding:0.5rem;"><code>a³</code></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border,#e5e7eb);">
+              <td style="padding:0.5rem;font-weight:600;">Cuboid (<em>l, b, h</em>)</td>
+              <td style="padding:0.5rem;"><code>2h(l + b)</code></td>
+              <td style="padding:0.5rem;"><code>2(lb + bh + hl)</code></td>
+              <td style="padding:0.5rem;"><code>l × b × h</code></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border,#e5e7eb);">
+              <td style="padding:0.5rem;font-weight:600;">Cylinder (<em>r, h</em>)</td>
+              <td style="padding:0.5rem;"><code>2πrh</code></td>
+              <td style="padding:0.5rem;"><code>2πr(r + h)</code></td>
+              <td style="padding:0.5rem;"><code>πr²h</code></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border,#e5e7eb);">
+              <td style="padding:0.5rem;font-weight:600;">Cone (<em>r, h, l</em>)</td>
+              <td style="padding:0.5rem;"><code>πrl</code></td>
+              <td style="padding:0.5rem;"><code>πr(r + l)</code></td>
+              <td style="padding:0.5rem;"><code>1/3 πr²h</code></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border,#e5e7eb);">
+              <td style="padding:0.5rem;font-weight:600;">Sphere (<em>r</em>)</td>
+              <td style="padding:0.5rem;"><code>4πr²</code></td>
+              <td style="padding:0.5rem;"><code>4πr²</code></td>
+              <td style="padding:0.5rem;"><code>4/3 πr³</code></td>
+            </tr>
+            <tr>
+              <td style="padding:0.5rem;font-weight:600;">Hemisphere (<em>r</em>)</td>
+              <td style="padding:0.5rem;"><code>2πr²</code></td>
+              <td style="padding:0.5rem;"><code>3πr²</code></td>
+              <td style="padding:0.5rem;"><code>2/3 πr³</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <canvas id="solids-canvas" width="640" height="210" style="width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--border,#e5e7eb);"></canvas>
+        <div id="solids-caption" class="muted small" style="margin-top:0.45rem;font-weight:600;"></div>
+      </div>
+
       <div class="grid two concept-grid">
         <article class="card">
           <h3>🧊 Cube and Cuboid</h3>
@@ -238,6 +295,130 @@ const { provider } = loadContent();
     </section>
   </div>
 </Layout>
+
+<script is:inline>
+  (function () {
+    const canvas = document.getElementById("solids-canvas");
+    const cap = document.getElementById("solids-caption");
+    if (!canvas || !cap) return;
+    const ctx = canvas.getContext("2d");
+
+    const shapes = [
+      { key: "cylinder", label: "1/5 • Cylinder: CSA = 2πrh  |  TSA = 2πr(r + h)  |  Volume = πr²h" },
+      { key: "cone", label: "2/5 • Cone: CSA = πrl  |  TSA = πr(r + l)  |  Volume = 1/3 πr²h" },
+      { key: "sphere", label: "3/5 • Sphere: CSA = TSA = 4πr²  |  Volume = 4/3 πr³" },
+      { key: "hemisphere", label: "4/5 • Hemisphere: CSA = 2πr²  |  TSA = 3πr²  |  Volume = 2/3 πr³" },
+      { key: "cube", label: "5/5 • Cube: CSA = 4a²  |  TSA = 6a²  |  Volume = a³" },
+    ];
+
+    let idx = 0;
+    let p = 0;
+    let last = performance.now();
+
+    function frame(now) {
+      const dt = (now - last) / 1000;
+      last = now;
+      p += dt * 0.25;
+      if (p >= 1) {
+        p = 0;
+        idx = (idx + 1) % shapes.length;
+      }
+
+      const cur = shapes[idx];
+      cap.textContent = cur.label;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = 320, cy = 108;
+      const pulse = 0.92 + 0.08 * Math.sin(p * Math.PI * 2);
+
+      ctx.strokeStyle = "#2563eb";
+      ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+      ctx.lineWidth = 3;
+
+      if (cur.key === "cylinder") {
+        const rx = 56 * pulse, ry = 18 * pulse, h = 100 * pulse;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - h / 2, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - rx, cy - h / 2);
+        ctx.lineTo(cx - rx, cy + h / 2);
+        ctx.ellipse(cx, cy + h / 2, rx, ry, 0, Math.PI, 0, true);
+        ctx.lineTo(cx + rx, cy - h / 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("r", cx + rx / 2 - 4, cy - h / 2 - 6);
+        ctx.fillText("h", cx + rx + 10, cy + 4);
+      } else if (cur.key === "cone") {
+        const rx = 58 * pulse, ry = 16 * pulse, h = 105 * pulse;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - h / 2);
+        ctx.lineTo(cx - rx, cy + h / 2);
+        ctx.ellipse(cx, cy + h / 2, rx, ry, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("l", cx + rx / 2 + 10, cy);
+        ctx.fillText("r", cx + rx / 2 - 4, cy + h / 2 + 18);
+      } else if (cur.key === "sphere") {
+        const r = 64 * pulse;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, r, r * 0.3, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = "#93c5fd";
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("r", cx + r / 2 - 4, cy - 8);
+      } else if (cur.key === "hemisphere") {
+        const r = 68 * pulse;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 20, r, Math.PI, 0);
+        ctx.ellipse(cx, cy + 20, r, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("r", cx + r / 2 - 4, cy + 12);
+      } else if (cur.key === "cube") {
+        const s = 76 * pulse, off = 24 * pulse;
+        ctx.strokeRect(cx - s / 2, cy - s / 2 + 10, s, s);
+        ctx.fillRect(cx - s / 2, cy - s / 2 + 10, s, s);
+        ctx.strokeRect(cx - s / 2 + off, cy - s / 2 + 10 - off, s, s);
+        ctx.beginPath();
+        ctx.moveTo(cx - s / 2, cy - s / 2 + 10);
+        ctx.lineTo(cx - s / 2 + off, cy - s / 2 + 10 - off);
+        ctx.moveTo(cx + s / 2, cy - s / 2 + 10);
+        ctx.lineTo(cx + s / 2 + off, cy - s / 2 + 10 - off);
+        ctx.moveTo(cx + s / 2, cy + s / 2 + 10);
+        ctx.lineTo(cx + s / 2 + off, cy + s / 2 + 10 - off);
+        ctx.stroke();
+
+        ctx.fillStyle = "#dc2626";
+        ctx.font = "600 13px system-ui, sans-serif";
+        ctx.fillText("a", cx - 4, cy + s / 2 + 26);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  })();
+</script>
 
 <script is:inline>
 (function() {
