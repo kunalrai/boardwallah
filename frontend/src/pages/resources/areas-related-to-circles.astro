@@ -60,6 +60,10 @@ const { provider } = loadContent();
             <li><strong>Perimeter of Sector:</strong> <code>l + 2r = (θ / 360°) × 2πr + 2r</code>.</li>
             <li><strong>Major Sector Area:</strong> <code>πr² - Area of minor sector = [(360° - θ)/360°] × πr²</code>.</li>
           </ul>
+          <div style="margin-top:0.9rem;">
+            <canvas id="sector-canvas" width="520" height="220" style="width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--border,#e5e7eb);"></canvas>
+            <div id="sector-caption" class="muted small" style="margin-top:0.4rem;font-weight:600;"></div>
+          </div>
         </article>
 
         <article class="card">
@@ -75,6 +79,10 @@ const { provider } = loadContent();
             </li>
             <li><strong>Area of Major Segment:</strong> <code>Total Circle Area - Area of Minor Segment</code>.</li>
           </ul>
+          <div style="margin-top:0.9rem;">
+            <canvas id="segment-canvas" width="520" height="220" style="width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--border,#e5e7eb);"></canvas>
+            <div id="segment-caption" class="muted small" style="margin-top:0.4rem;font-weight:600;"></div>
+          </div>
         </article>
 
         <article class="card">
@@ -89,6 +97,10 @@ const { provider } = loadContent();
               <br/>⟹ Speed = <code>360° / 720 = 0.5° per minute</code>.
             </li>
           </ul>
+          <div style="margin-top:0.9rem;">
+            <canvas id="clock-canvas" width="520" height="220" style="width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--border,#e5e7eb);"></canvas>
+            <div id="clock-caption" class="muted small" style="margin-top:0.4rem;font-weight:600;"></div>
+          </div>
         </article>
       </div>
     </section>
@@ -459,6 +471,165 @@ const { provider } = loadContent();
     }
 
     requestAnimationFrame(frame);
+
+    // 2. Sector of a Circle Canvas
+    const sectorCanvas = document.getElementById("sector-canvas");
+    const sectorCap = document.getElementById("sector-caption");
+    if (sectorCanvas && sectorCap) {
+      const sctx = sectorCanvas.getContext("2d");
+      let sp = 0;
+      let sLast = performance.now();
+      function frameSector(now) {
+        const dt = (now - sLast) / 1000;
+        sLast = now;
+        sp = (sp + dt * 0.22) % 1;
+        const thetaDeg = Math.round(30 + sp * 120);
+        const thetaRad = (thetaDeg * Math.PI) / 180;
+        const cx = 260, cy = 115, r = 78;
+
+        sctx.clearRect(0, 0, sectorCanvas.width, sectorCanvas.height);
+        sctx.beginPath();
+        sctx.arc(cx, cy, r, 0, Math.PI * 2);
+        sctx.strokeStyle = "#cbd5e1";
+        sctx.lineWidth = 2;
+        sctx.stroke();
+
+        sctx.beginPath();
+        sctx.moveTo(cx, cy);
+        sctx.arc(cx, cy, r, -thetaRad / 2, thetaRad / 2);
+        sctx.closePath();
+        sctx.fillStyle = "rgba(37, 99, 235, 0.22)";
+        sctx.fill();
+        sctx.strokeStyle = "#2563eb";
+        sctx.lineWidth = 3;
+        sctx.stroke();
+
+        sctx.beginPath();
+        sctx.arc(cx, cy, r, -thetaRad / 2, thetaRad / 2);
+        sctx.strokeStyle = "#dc2626";
+        sctx.lineWidth = 4.5;
+        sctx.stroke();
+
+        sctx.fillStyle = "#0f172a";
+        sctx.font = "600 13px system-ui, sans-serif";
+        sctx.fillText(`θ = ${thetaDeg}°`, cx + 18, cy + 5);
+        sctx.fillStyle = "#dc2626";
+        sctx.fillText("Arc l", cx + r + 8, cy + 5);
+        sectorCap.textContent = `Sector θ = ${thetaDeg}°  •  Area = (${thetaDeg}/360)πr²  •  Arc l = (${thetaDeg}/360)2πr`;
+        requestAnimationFrame(frameSector);
+      }
+      requestAnimationFrame(frameSector);
+    }
+
+    // 3. Segment of a Circle Canvas
+    const segCanvas = document.getElementById("segment-canvas");
+    const segCap = document.getElementById("segment-caption");
+    if (segCanvas && segCap) {
+      const gctx = segCanvas.getContext("2d");
+      let gp = 0;
+      let gLast = performance.now();
+      function frameSegment(now) {
+        const dt = (now - gLast) / 1000;
+        gLast = now;
+        gp = (gp + dt * 0.2) % 1;
+        const cx = 260, cy = 115, r = 78;
+        const a1 = -Math.PI * 0.72, a2 = -Math.PI * 0.28;
+
+        gctx.clearRect(0, 0, segCanvas.width, segCanvas.height);
+        gctx.beginPath();
+        gctx.arc(cx, cy, r, 0, Math.PI * 2);
+        gctx.strokeStyle = "#cbd5e1";
+        gctx.lineWidth = 2;
+        gctx.stroke();
+
+        // Sector
+        gctx.beginPath();
+        gctx.moveTo(cx, cy);
+        gctx.arc(cx, cy, r, a1, a2);
+        gctx.closePath();
+        gctx.fillStyle = "rgba(16, 185, 129, 0.2)";
+        gctx.fill();
+
+        // Triangle OAB
+        const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+        const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+        gctx.beginPath();
+        gctx.moveTo(cx, cy);
+        gctx.lineTo(x1, y1);
+        gctx.lineTo(x2, y2);
+        gctx.closePath();
+        gctx.fillStyle = `rgba(245, 158, 11, ${0.15 + 0.25 * Math.sin(gp * Math.PI)})`;
+        gctx.fill();
+        gctx.strokeStyle = "#d97706";
+        gctx.lineWidth = 2.5;
+        gctx.stroke();
+
+        gctx.fillStyle = "#059669";
+        gctx.font = "600 13px system-ui, sans-serif";
+        gctx.fillText("Minor Segment", cx - 48, cy - r - 8);
+        gctx.fillStyle = "#d97706";
+        gctx.fillText("ΔOAB", cx - 18, cy - 20);
+        segCap.textContent = "Minor Segment = Area(Sector OAB) − Area(ΔOAB)";
+        requestAnimationFrame(frameSegment);
+      }
+      requestAnimationFrame(frameSegment);
+    }
+
+    // 4. Clock Hands Canvas
+    const clockCanvas = document.getElementById("clock-canvas");
+    const clockCap = document.getElementById("clock-caption");
+    if (clockCanvas && clockCap) {
+      const cctx = clockCanvas.getContext("2d");
+      let mins = 0;
+      let cLast = performance.now();
+      function frameClock(now) {
+        const dt = (now - cLast) / 1000;
+        cLast = now;
+        mins = (mins + dt * 3.5) % 60;
+        const cx = 260, cy = 110, r = 78;
+        const startA = -Math.PI / 2;
+        const minA = startA + (mins / 60) * Math.PI * 2;
+        const hourA = startA + (mins / 720) * Math.PI * 2;
+
+        cctx.clearRect(0, 0, clockCanvas.width, clockCanvas.height);
+
+        // Swept sector by minute hand
+        cctx.beginPath();
+        cctx.moveTo(cx, cy);
+        cctx.arc(cx, cy, r - 6, startA, minA);
+        cctx.closePath();
+        cctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+        cctx.fill();
+
+        // Clock face
+        cctx.beginPath();
+        cctx.arc(cx, cy, r, 0, Math.PI * 2);
+        cctx.strokeStyle = "#334155";
+        cctx.lineWidth = 3;
+        cctx.stroke();
+
+        // Minute hand
+        cctx.beginPath();
+        cctx.moveTo(cx, cy);
+        cctx.lineTo(cx + (r - 12) * Math.cos(minA), cy + (r - 12) * Math.sin(minA));
+        cctx.strokeStyle = "#2563eb";
+        cctx.lineWidth = 3.5;
+        cctx.stroke();
+
+        // Hour hand
+        cctx.beginPath();
+        cctx.moveTo(cx, cy);
+        cctx.lineTo(cx + (r - 32) * Math.cos(hourA), cy + (r - 32) * Math.sin(hourA));
+        cctx.strokeStyle = "#dc2626";
+        cctx.lineWidth = 4;
+        cctx.stroke();
+
+        const mDisp = Math.floor(mins);
+        clockCap.textContent = `Time: ${mDisp} min  •  Minute hand: ${mDisp * 6}° (6°/min)  •  Hour hand: ${(mDisp * 0.5).toFixed(1)}° (0.5°/min)`;
+        requestAnimationFrame(frameClock);
+      }
+      requestAnimationFrame(frameClock);
+    }
   })();
 </script>
 
