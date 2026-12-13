@@ -39,9 +39,15 @@ const { provider } = loadContent();
             </li>
             <li><strong>Wheel Revolutions:</strong> <code>Number of revolutions = Total Distance / Circumference (2πr)</code>.</li>
           </ul>
-          <p style="margin-top:0.9rem;margin-bottom:0;">
-            <a class="btn" href="/class-10/maths/circle-basics-animation/">▶ Watch Interactive Canvas Animation</a>
-          </p>
+          <div style="margin-top:0.9rem;">
+            <canvas
+              id="circle-basics-canvas"
+              width="520"
+              height="220"
+              style="width:100%;height:auto;display:block;background:#f8fafc;border:1px solid var(--border,#e5e7eb);"
+            ></canvas>
+            <div id="circle-basics-caption" class="muted small" style="margin-top:0.4rem;font-weight:600;"></div>
+          </div>
         </article>
 
         <article class="card">
@@ -254,6 +260,207 @@ const { provider } = loadContent();
     </section>
   </div>
 </Layout>
+
+<script is:inline>
+  (function () {
+    const canvas = document.getElementById("circle-basics-canvas");
+    const captionEl = document.getElementById("circle-basics-caption");
+    if (!canvas || !captionEl) return;
+    const ctx = canvas.getContext("2d");
+
+    const modes = [
+      { key: "circumference", label: "1/4 • Circumference = 2πr = πd  |  Area = πr²" },
+      { key: "semicircle", label: "2/4 • Semi-circle: Area = ½πr²  |  Perimeter = r(π + 2)" },
+      { key: "ring", label: "3/4 • Circular Ring: Area = π(R² − r²) = π(R − r)(R + r)" },
+      { key: "wheel", label: "4/4 • Wheel Revolutions = Total Distance / (2πr)" },
+    ];
+
+    let modeIdx = 0;
+    let progress = 0;
+    let lastTime = performance.now();
+
+    function drawLabel(text, x, y, color = "#0f172a") {
+      ctx.fillStyle = color;
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.fillText(text, x, y);
+    }
+
+    function drawCircumference(p) {
+      const cx = 115, cy = 110, r = 55;
+      const angle = p * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, 0, angle);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(37, 99, 235, 0.16)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, angle);
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + r, cy);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      drawLabel("r", cx + r / 2 - 3, cy - 6, "#dc2626");
+
+      const lx = 215, ly = 115, maxLen = 260;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + maxLen, ly);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(lx + maxLen * p, ly);
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      drawLabel("Unrolled = 2πr = πd", lx, ly - 14, "#1e293b");
+    }
+
+    function drawSemicircle(p) {
+      const cx = 260, cy = 155, r = 75;
+      const arcAngle = Math.PI * Math.min(1, p * 1.4);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, Math.PI + arcAngle);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, Math.PI + arcAngle);
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const dp = Math.max(0, Math.min(1, (p - 0.45) * 2));
+      ctx.beginPath();
+      ctx.moveTo(cx - r, cy);
+      ctx.lineTo(cx - r + 2 * r * dp, cy);
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      drawLabel("Arc = πr", cx - 25, cy - r - 12, "#059669");
+      drawLabel("Diameter = 2r", cx - 42, cy + 22, "#dc2626");
+    }
+
+    function drawRing(p) {
+      const cx = 260, cy = 110, r = 42, R = 80;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, p * Math.PI * 2);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(245, 158, 11, 0.25)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + r, cy);
+      ctx.strokeStyle = "#2563eb";
+      ctx.stroke();
+      drawLabel("r", cx + r / 2 - 3, cy - 6, "#2563eb");
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy - R);
+      ctx.strokeStyle = "#d97706";
+      ctx.stroke();
+      drawLabel("R", cx + 6, cy - R / 2, "#d97706");
+    }
+
+    function drawWheel(p) {
+      const groundY = 165, wheelR = 36, startX = 70, endX = 450;
+      const dist = endX - startX;
+      const cx = startX + dist * p;
+      const cy = groundY - wheelR;
+      const theta = (dist * p) / wheelR;
+
+      ctx.beginPath();
+      ctx.moveTo(40, groundY);
+      ctx.lineTo(480, groundY);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(startX, groundY);
+      ctx.lineTo(cx, groundY);
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(37, 99, 235, 0.12)";
+      ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + wheelR * Math.cos(theta), cy + wheelR * Math.sin(theta));
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      drawLabel(`Revolutions = ${(theta / (Math.PI * 2)).toFixed(2)}`, 185, 55, "#0f172a");
+    }
+
+    function frame(now) {
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+      progress += dt * 0.25;
+      if (progress >= 1) {
+        progress = 0;
+        modeIdx = (modeIdx + 1) % modes.length;
+      }
+
+      const current = modes[modeIdx];
+      captionEl.textContent = current.label;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (current.key === "circumference") drawCircumference(progress);
+      else if (current.key === "semicircle") drawSemicircle(progress);
+      else if (current.key === "ring") drawRing(progress);
+      else if (current.key === "wheel") drawWheel(progress);
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+  })();
+</script>
 
 <script is:inline>
 (function() {
